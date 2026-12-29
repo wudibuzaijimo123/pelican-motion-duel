@@ -231,13 +231,21 @@
   .card[data-key="gemini"] .speed-ctl input[type="range"] { accent-color: var(--gemini); }
   .card[data-key="deepseek"] .speed-ctl input[type="range"] { accent-color: var(--deepseek); }
   .speed-val {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    border-radius: 6px;
+    padding: 2px 5px;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-variant-numeric: tabular-nums;
+    font-size: 11px;
     font-weight: 700;
     color: var(--text);
-    min-width: 28px;
-    text-align: right;
+    min-width: 36px;
+    text-align: center;
+    cursor: pointer;
   }
+  .speed-val:hover { background: #e2e8f0; border-color: #94a3b8; }
   .card-foot {
     display: flex;
     flex-wrap: wrap;
@@ -441,18 +449,18 @@
         <button class="btn btn-sm" type="button" data-zoom="gpt">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-gpt" src="./works/gpt.html?embed=1" title="GPT-6.3-Astra Ultra" loading="eager"></iframe>
+        <iframe id="frame-gpt" src="./works/gpt.html?embed=1&v=2" title="GPT-6.3-Astra Ultra" loading="eager"></iframe>
       </div>
       <div class="card-ctrl" aria-label="GPT-6.3-Astra 交互控制">
         <div class="ctrl-btns">
           <button id="btnGptToggle" class="ctrl-btn" type="button">⏸ 暂停</button>
           <button id="btnGptReplay" class="ctrl-btn" type="button" title="从头重播">↺ 重播</button>
         </div>
-        <label class="speed-ctl">
-          <span>骑行速度</span>
-          <input id="gptSpeed" type="range" min="0.5" max="2" step="0.25" value="1">
-          <span id="gptSpeedVal" class="speed-val">1.0x</span>
-        </label>
+        <div class="speed-ctl">
+          <label for="gptSpeed">骑行速度</label>
+          <input id="gptSpeed" type="range" min="0.25" max="3" step="0.05" value="1">
+          <button id="gptSpeedVal" class="speed-val" type="button" title="点击快速切换倍速">1.0x</button>
+        </div>
       </div>
       <footer class="card-foot">
         <select id="gptVariant" class="variant-select" aria-label="切换 GPT 版本">
@@ -477,7 +485,7 @@
         <button class="btn btn-sm" type="button" data-zoom="gemini">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-gemini" src="./works/gemini.html?embed=1" title="Gemini 4 Neon Extra High" loading="eager"></iframe>
+        <iframe id="frame-gemini" src="./works/gemini.html?embed=1&v=2" title="Gemini 4 Neon Extra High" loading="eager"></iframe>
       </div>
       <div class="card-ctrl" aria-label="Gemini 4 Neon 交互控制">
         <div class="ctrl-btns">
@@ -485,11 +493,11 @@
           <button id="btnGeminiBell" class="ctrl-btn" type="button">🔔 按车铃</button>
           <button id="btnGeminiSunset" class="ctrl-btn" type="button">🌅 日落模式</button>
         </div>
-        <label class="speed-ctl">
-          <span>骑行速度</span>
-          <input id="geminiSpeed" type="range" min="0.25" max="2.2" step="0.05" value="1">
-          <span id="geminiSpeedVal" class="speed-val">1.0x</span>
-        </label>
+        <div class="speed-ctl">
+          <label for="geminiSpeed">骑行速度</label>
+          <input id="geminiSpeed" type="range" min="0.25" max="3" step="0.05" value="1">
+          <button id="geminiSpeedVal" class="speed-val" type="button" title="点击快速切换倍速">1.0x</button>
+        </div>
       </div>
       <footer class="card-foot">
         <span style="font-size:12px;color:var(--muted)">点击画面也可按铃 · 支持日落灯效</span>
@@ -511,7 +519,7 @@
         <button class="btn btn-sm" type="button" data-zoom="deepseek">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-deepseek" src="./works/deepseek.html?embed=1" title="DeepSeek-V4.1-Flash High" loading="eager"></iframe>
+        <iframe id="frame-deepseek" src="./works/deepseek.html?embed=1&v=2" title="DeepSeek-V4.1-Flash High" loading="eager"></iframe>
       </div>
       <div class="card-ctrl" aria-label="DeepSeek-V4.1-Flash 交互控制">
         <div class="ctrl-btns">
@@ -520,11 +528,11 @@
           <button id="btnDsNext" class="ctrl-btn" type="button" title="下一帧">帧 ›</button>
           <button id="btnDsLoop" class="ctrl-btn is-active" type="button">循环 开</button>
         </div>
-        <label class="speed-ctl">
-          <span>速度</span>
-          <input id="dsSpeed" type="range" min="0.25" max="2" step="0.25" value="1">
-          <span id="dsSpeedVal" class="speed-val">1.0x</span>
-        </label>
+        <div class="speed-ctl">
+          <label for="dsSpeed">速度</label>
+          <input id="dsSpeed" type="range" min="0.25" max="3" step="0.05" value="1">
+          <button id="dsSpeedVal" class="speed-val" type="button" title="点击快速切换倍速">1.0x</button>
+        </div>
       </div>
       <footer class="card-foot">
         <span style="font-size:12px;color:var(--muted)">Pelican Express · 8s 循环</span>
@@ -623,8 +631,44 @@
   const dsSpeed = document.getElementById('dsSpeed');
   const dsSpeedVal = document.getElementById('dsSpeedVal');
 
+  const WORK_VER = '2';
+
   function sendOne(key, payload) {
-    try { frames[key].contentWindow.postMessage({ type: 'duel-ctrl', ...payload }, '*'); } catch (_) {}
+    const win = frames[key] && frames[key].contentWindow;
+    if (!win) return;
+    try { win.postMessage({ type: 'duel-ctrl', ...payload }, '*'); } catch (_) {}
+    // Direct same-origin clock fallback so controls take effect immediately without cache/timing lag
+    if (payload.cmd === 'speed') {
+      try {
+        if (win.geminiClock && win.geminiClock.setSpeed) win.geminiClock.setSpeed(payload.speed);
+        if (win.gptClock && win.gptClock.setRate) win.gptClock.setRate(payload.speed);
+        if (win.rideClock && win.rideClock.setRate) win.rideClock.setRate(payload.speed);
+        if (win.PelicanRide && win.PelicanRide.setRate) win.PelicanRide.setRate(payload.speed);
+      } catch (_) {}
+    }
+  }
+
+  const SPEED_STEPS = [0.5, 1.0, 1.5, 2.0, 3.0];
+  function bindSpeedControl(key, sliderEl, badgeEl) {
+    function applySpeed(val) {
+      const v = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
+      cardState[key].speed = v;
+      sliderEl.value = String(v);
+      badgeEl.textContent = `${v.toFixed(1)}x`;
+      sendOne(key, { cmd: 'speed', speed: v });
+    }
+    sliderEl.addEventListener('input', () => applySpeed(sliderEl.value));
+    sliderEl.addEventListener('change', () => applySpeed(sliderEl.value));
+    badgeEl.addEventListener('click', () => {
+      const cur = cardState[key].speed;
+      const next = SPEED_STEPS.find((s) => s > cur + 0.05) || SPEED_STEPS[0];
+      applySpeed(next);
+    });
+    // Re-sync speed & play state after iframe finishes loading
+    frames[key].addEventListener('load', () => {
+      if (cardState[key].speed !== 1.0) sendOne(key, { cmd: 'speed', speed: cardState[key].speed });
+      if (!cardState[key].playing) sendOne(key, { cmd: 'pause' });
+    });
   }
 
   function sendAll(payload) {
@@ -667,17 +711,13 @@
     sendOne('gpt', { cmd: 'replay', autoplay: true });
     syncToggleLabels();
   });
-  gptSpeed.addEventListener('input', () => {
-    cardState.gpt.speed = parseFloat(gptSpeed.value);
-    gptSpeedVal.textContent = `${cardState.gpt.speed.toFixed(1)}x`;
-    sendOne('gpt', { cmd: 'speed', speed: cardState.gpt.speed });
-  });
+  bindSpeedControl('gpt', gptSpeed, gptSpeedVal);
 
   const gptVariant = document.getElementById('gptVariant');
   const openGpt = document.getElementById('open-gpt');
   gptVariant.addEventListener('change', () => {
     const v = gptVariant.value === 'codex' ? 'codex' : 'gpt';
-    frames.gpt.src = `./works/${v}.html?embed=1&speed=${cardState.gpt.speed}`;
+    frames.gpt.src = `./works/${v}.html?embed=1&v=${WORK_VER}&speed=${cardState.gpt.speed}`;
     openGpt.href = `./works/${v}.html`;
     frames.gpt.addEventListener('load', () => {
       sendOne('gpt', { cmd: 'speed', speed: cardState.gpt.speed });
@@ -700,11 +740,7 @@
     btnGeminiSunset.classList.toggle('is-active', geminiSunset);
     sendOne('gemini', { cmd: 'theme', sunset: geminiSunset });
   });
-  geminiSpeed.addEventListener('input', () => {
-    cardState.gemini.speed = parseFloat(geminiSpeed.value);
-    geminiSpeedVal.textContent = `${cardState.gemini.speed.toFixed(1)}x`;
-    sendOne('gemini', { cmd: 'speed', speed: cardState.gemini.speed });
-  });
+  bindSpeedControl('gemini', geminiSpeed, geminiSpeedVal);
 
   // DeepSeek individual controls (暂停 / 逐帧 / 循环 / 速度)
   btnDsToggle.addEventListener('click', () => {
@@ -728,11 +764,7 @@
     btnDsLoop.classList.toggle('is-active', cardState.deepseek.loop);
     sendOne('deepseek', { cmd: 'loop', loop: cardState.deepseek.loop });
   });
-  dsSpeed.addEventListener('input', () => {
-    cardState.deepseek.speed = parseFloat(dsSpeed.value);
-    dsSpeedVal.textContent = `${cardState.deepseek.speed.toFixed(1)}x`;
-    sendOne('deepseek', { cmd: 'speed', speed: cardState.deepseek.speed });
-  });
+  bindSpeedControl('deepseek', dsSpeed, dsSpeedVal);
 
   document.querySelectorAll('[data-fullscreen]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -750,8 +782,8 @@
 
   function openZoom(key) {
     const info = MODEL_CONFIG[key];
-    let src = `./works/${key}.html?speed=${cardState[key].speed}`;
-    if (key === 'gpt' && gptVariant.value === 'codex') src = `./works/codex.html?speed=${cardState.gpt.speed}`;
+    let src = `./works/${key}.html?v=${WORK_VER}&speed=${cardState[key].speed}`;
+    if (key === 'gpt' && gptVariant.value === 'codex') src = `./works/codex.html?v=${WORK_VER}&speed=${cardState.gpt.speed}`;
     if (key === 'gemini' && geminiSunset) src += '&theme=sunset';
     modalTitle.textContent = `${info.name} · ${info.tier}`;
     modalOpenRaw.href = src;

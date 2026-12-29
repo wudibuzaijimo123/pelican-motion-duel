@@ -790,7 +790,7 @@
 
       <label class="speed-label">
         <span>骑行速度</span>
-        <input id="speed-slider" type="range" min="0.25" max="2.2" step="0.05" value="1" class="speed-slider" />
+        <input id="speed-slider" type="range" min="0.25" max="3" step="0.05" value="1" class="speed-slider" />
         <span id="speed-readout" class="speed-readout">1.0x</span>
       </label>
     </div>
@@ -1373,7 +1373,7 @@
       }
 
       function setSpeed(next) {
-        const v = Math.max(0.25, Math.min(2.2, Number(next) || 1));
+        const v = Math.max(0.25, Math.min(3, Number(next) || 1));
         speed = v;
         speedSlider.value = String(v);
         speedReadout.textContent = `${v.toFixed(1)}x`;
