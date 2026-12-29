@@ -27,8 +27,19 @@ class SubpathHandler(http.server.SimpleHTTPRequestHandler):
         return
 
 
+class QuietServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+
+    def handle_error(self, request, client_address) -> None:
+        import sys
+        _, exc, _ = sys.exc_info()
+        if isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def start_server() -> tuple[socketserver.TCPServer, int]:
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), SubpathHandler)
+    httpd = QuietServer(("127.0.0.1", 0), SubpathHandler)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
