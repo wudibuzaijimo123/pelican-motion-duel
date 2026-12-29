@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="theme-color" content="#75d7e3">
+<title>鹈鹕骑行记 · 海风一路相随</title>
+<style>
+  * { box-sizing:border-box }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#91dfe5 }
+  body { font-family:system-ui,"Microsoft YaHei",sans-serif; color:#163449; user-select:none; -webkit-user-select:none }
+  #coast { display:block; width:100%; height:100%; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+  #coast path, #coast line, #coast polyline { stroke-linejoin:round; stroke-linecap:round }
+  #controls { position:fixed; display:flex; align-items:center; gap:8px;
+    right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom));
+    opacity:0; transition:opacity .35s; }
+  #controls:focus-within, #controls:hover, body.awake #controls, body.paused #controls { opacity:1 }
+  body.embed #controls { display:none }
+  button { display:grid; place-items:center; height:42px; color:inherit; background:#fff9e9;
+    border:2px solid currentColor; box-shadow:0 3px 0 #12374730; border-radius:30px;
+    font:700 16px/1 system-ui,"Microsoft YaHei",sans-serif; cursor:pointer; padding:0; touch-action:manipulation }
+  #toggle { width:42px }
+  #rate { width:64px }
+  button:hover { background:#ffe091 }
+  button:active { transform:translateY(2px); box-shadow:none }
+  button:focus-visible { outline:3px solid #fff; outline-offset:2px }
+  .play, .paused .pause { display:none }
+  .paused .play { display:block }
+  @media (prefers-reduced-motion: reduce) { #controls { transition:none } }
+</style>
+</head>
+<body>
+<svg id="coast" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="story details">
+  <title id="story">鹈鹕骑行记</title>
+  <desc id="details">一只戴红帽、系红围巾的白鹈鹕，脚蹼交替蹬着红色自行车，飞驰在有帆船和灯塔的海边。单击画面或按空格键可以暂停和继续。</desc>
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-60" y2="530">
+      <stop stop-color="#49bfdf"/><stop offset=".56" stop-color="#91e1eb"/>
+      <stop offset=".87" stop-color="#ceefdf"/><stop offset="1" stop-color="#ffedc6"/>
+    </linearGradient>
+    <linearGradient id="ocean" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="505" y2="721">
+      <stop stop-color="#46b4ca"/><stop offset=".44" stop-color="#49cfda"/><stop offset="1" stop-color="#77e0d3"/>
+    </linearGradient>
+    <linearGradient id="road" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="710" y2="872">
+      <stop stop-color="#f6c48c"/><stop offset=".21" stop-color="#ffdda5"/><stop offset="1" stop-color="#ffedbc"/>
+    </linearGradient>
+    <linearGradient id="sunlight" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fffac1"/><stop offset="1" stop-color="#ffdb78"/>
+    </linearGradient>
+    <linearGradient id="pouch" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#ffbd39"/><stop offset=".62" stop-color="#ff9527"/><stop offset="1" stop-color="#ff7828"/>
+    </linearGradient>
+    <linearGradient id="bill" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffe36b"/><stop offset=".8" stop-color="#ffc035"/><stop offset="1" stop-color="#ffa92f"/>
+    </linearGradient>
+    <linearGradient id="plume" x1=".25" y1="0" x2=".4" y2="1">
+      <stop stop-color="#fffef2"/><stop offset="1" stop-color="#fff8e0"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".1" y1="0" x2=".55" y2=".94">
+      <stop stop-color="#ff6742"/><stop offset=".75" stop-color="#f04430"/><stop offset="1" stop-color="#d82b2a"/>
+    </linearGradient>
+    <linearGradient id="sock" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffcc46"/><stop offset="1" stop-color="#ff8f26"/>
+    </linearGradient>
+
+    <g id="cloud">
+      <path fill="#fff9df" d="M0 0Q7-13 41-13Q54-42 100-36C123-88 195-86 222-42Q272-53 286-21Q319-26 336-9Q363-8 374 0Z"/>
+      <path fill="#fffef1" d="M61-27Q75-42 104-38C128-90 198-87 222-42Q271-54 286-21C263-38 234-32 215-23C193-69 134-68 113-25Q81-32 61-27"/>
+      <path d="M43 11H182M199 11H239M-25-3H48" fill="none" stroke="#fff8dd" stroke-width="6"/>
+    </g>
+    <g id="wisp" fill="#fffae9">
+      <path d="M0 0Q26-11 72-10Q94-23 112-13Q141-37 182-9Q216-10 228 0Z"/>
+      <rect x="157" y="6" width="101" height="4" rx="2"/>
+    </g>
+    <g id="capes">
+      <path fill="#93c7c8" d="M0 513L0 471Q54 458 112 464Q184 465 226 481Q301 465 411 495L475 513ZM700 513Q785 493 853 496Q992 423 1105 450Q1204 410 1316 447Q1370 431 1478 463Q1570 473 1610 465L1730 455V513Z"/>
+      <path fill="#6bb2b9" d="M0 510V482Q135 469 271 506L309 513ZM1017 510Q1124 459 1260 481Q1335 437 1429 467Q1475 453 1556 468Q1622 477 1730 482V513Z"/>
+    </g>
+    <g id="beacon">
+      <path fill="#387f8f" d="M-300 3L-285-13L-218-27L-167-27L-106-50L-51-49L-19-35L43-41L76-28L120-24L141-10L183-5L198 3Z"/>
+      <path fill="#4c9f91" d="M-242-20Q-198-50-155-43Q-134-70-95-55Q-68-70-48-53Q-22-54 1-45L69-39L88-29L137-19L94-17L2-28L-71-29L-139-20Z"/>
+      <g fill="#fffae5">
+        <path d="M-90-36V-66L-66-86L-43-66V-36Z"/>
+        <path d="M-27-34L-15-136H14L27-34Z"/>
+      </g>
+      <path fill="#d4dfcd" d="M-66-66H-34V-36H-66ZM-16-137H-5L-9-35H-27Z"/>
+      <path fill="#ed6041" d="M-97-62L-67-89L-36-88L-22-63L-48-65L-67-82L-89-62ZM-20-98L18-106L21-85L-23-76Z"/>
+      <path fill="#bf5241" d="M-20-98L-6-101L-7-80L-23-76Z"/>
+      <g fill="#265675">
+        <path d="M-5-33V-50A6 6 0 0 1 7-50V-33ZM-21-133H21L15-123H-15Z"/>
+        <rect x="-3" y="-118" width="6" height="11" rx="2"/>
+        <rect x="-2" y="-75" width="6" height="9" rx="2"/>
+        <path d="M-14-135V-159H14V-135Z"/>
+        <path d="M-25-133H25M0-157V-187" stroke="#265675" stroke-width="3"/>
+        <rect x="-79" y="-55" width="8" height="8"/><rect x="-56" y="-55" width="8" height="8"/>
+      </g>
+      <path d="M-22-134V-143H22V-134M-17-143V-134M17-143V-134" fill="none" stroke="#265675" stroke-width="2"/>
+      <path d="M-10-142V-156H10V-142Z" fill="#ffd772"/>
+      <path d="M-19-158L0-176L19-158Z" fill="#ee6042"/>
+      <circle cy="-181" r="3.5" fill="#285b72"/>
+      <path fill="#286f7c" d="M-130-8Q-106-46-57-28Q-33-41-3-37Q24-50 66-32Q81-34 103-13L68-16L54-6L19-15L-11-10L-22-14L-47-5L-72-16L-105-7Z"/>
+      <path d="M-56-11L-21-23L-2-16L-3-8L16-18L45-18L62-5L86-8L123 1H-60Z" fill="#559599"/>
+      <path d="M-240 4H-135M-128 4H76M83 4H225M-27 12H115M125 12H151" stroke="#faf4ca" stroke-width="3" fill="none"/>
+    </g>
+    <g id="yacht">
+      <path d="M-40 0L-50-14H49L34 0Z" fill="#226884"/>
+      <path d="M-44-8H43L39-4H-42Z" fill="#ff9064"/>
+      <path d="M4-13V-105" stroke="#296583" stroke-width="3"/>
+      <path d="M0-20H-41C-25-42-17-64 0-99Z" fill="#fffae8"/>
+      <path d="M9-87Q32-55 42-22H9Z" fill="#ff7251"/>
+      <path d="M9-65Q17-55 21-48H9ZM4-103L-21-98L4-93Z" fill="#ffd86c"/>
+      <path d="M-51 3H57M-29 11H40M-37 17H-5" stroke="#e9ffe6" stroke-width="4" fill="none"/>
+    </g>
+  </defs>
+
+  <rect x="-16000" y="-16000" width="32000" height="16530" fill="url(#sky)"/>
+  <g id="sun">
+    <circle r="135" fill="#fff4bc" opacity=".14"/>
+    <circle r="116" fill="#fff0b4" opacity=".22"/>
+    <circle r="103" fill="url(#sunlight)"/>
+  </g>
+  <g id="cloudsFar" opacity=".76"></g>
+  <g id="cloudsNear"></g>
+  <g id="gulls" fill="none" stroke="#206076" stroke-width="4.4"></g>
+  <g id="headlands"></g>
+  <rect x="-16000" y="509" width="32000" height="208" fill="url(#ocean)"/>
+  <path d="M-16000 510H16000" stroke="#fff8da" stroke-width="4"/>
+  <g id="lighthouse"></g>
+  <g id="ripples"></g>
+  <g id="glitter" fill="#fffbd6"></g>
+  <g id="boats"></g>
+  <g id="surf"></g>
+
+  <rect x="-16000" y="706" width="32000" height="15000" fill="url(#road)"/>
+  <path d="M-16000 706H16000" stroke="#fff9df" stroke-width="12"/>
+  <path d="M-16000 716H16000" stroke="#e9aa79" stroke-width="6"/>
+  <g id="paving"></g>
+  <path d="M-16000 843H16000" stroke="#fff7d7" stroke-width="9"/>
+  <path d="M-16000 854H16000" stroke="#f1c487" stroke-width="4"/>
+  <g id="shadow">
+    <ellipse cx="706" cy="794" rx="401" ry="20" fill="#ca8057" opacity=".21"/>
+    <ellipse cx="691" cy="793" rx="327" ry="11" fill="#ac5d44" opacity=".23"/>
+    <g fill="#854636" opacity=".52">
+      <ellipse cx="475" cy="792" rx="62" ry="5"/>
+      <ellipse cx="941" cy="792" rx="62" ry="5"/>
+    </g>
+  </g>
+
+  <defs>
+    <g id="tyre">
+      <circle r="132" fill="none" stroke="#142f42" stroke-width="20"/>
+      <circle r="136.3" fill="none" stroke="#345066" stroke-width="2.6"/>
+      <circle r="128" fill="none" stroke="#ffedc2" stroke-width="7"/>
+      <circle r="122" fill="none" stroke="#18374a" stroke-width="5"/>
+      <circle r="121.5" fill="none" stroke="#bcd0cb" stroke-width="2.6"/>
+      <path d="M-123 54A134 134 0 0 1 14-133" stroke="#54707b" stroke-width="2" fill="none"/>
+    </g>
+    <g id="spokeSet" fill="none" stroke="#355567" stroke-width="2.15" stroke-linecap="round">
+      <path d="M0-119L5 4M36.77-113.18L-3 6"/>
+      <path d="M0-120V-114M36.77-113.18L35-108" stroke="#173a4c" stroke-width="3"/>
+    </g>
+    <g id="spokes">
+      <use href="#spokeSet"/><use href="#spokeSet" transform="rotate(36)"/>
+      <use href="#spokeSet" transform="rotate(72)"/><use href="#spokeSet" transform="rotate(108)"/>
+      <use href="#spokeSet" transform="rotate(144)"/><use href="#spokeSet" transform="rotate(180)"/>
+      <use href="#spokeSet" transform="rotate(216)"/><use href="#spokeSet" transform="rotate(252)"/>
+      <use href="#spokeSet" transform="rotate(288)"/><use href="#spokeSet" transform="rotate(324)"/>
+      <path d="M-3-117V-106" stroke="#17374b" stroke-width="3.5"/>
+      <rect x="-14.5" y="89" width="29" height="10" rx="4" fill="#ffad38" stroke="#19384b" stroke-width="2.8"/>
+      <path d="M-9 92H5" stroke="#ffec9c" stroke-width="2.5"/>
+    </g>
+    <g id="axle">
+      <circle r="13.5" fill="#8aa6af" stroke="#142e42" stroke-width="4"/>
+      <circle r="7" fill="#e6efde" stroke="#142e42" stroke-width="3"/>
+      <circle r="2.8" fill="#17354a"/>
+    </g>
+    <path id="mudguards" d="M325 622A153 153 0 0 1 590 549M790 672A153 153 0 0 1 1050 543"/>
+    <path id="stays" d="M597 495L475 650L650 640"/>
+    <path id="tubes" d="M581 454L650 640L853 527M596 496L841 491M829 453L858 537"/>
+    <path id="fork" d="M858 536L887 612Q898 649 941 650"/>
+    <path id="steering" d="M832 464L810 398C805 382 811 374 832 374H786"/>
+    <path id="chain" d="M473 626L647 604A36 36 0 1 1 651 676L475 674A24 24 0 0 1 473 626Z"/>
+    <g id="pedal">
+      <rect x="-30" y="-4.5" width="60" height="13" rx="5" fill="#263e50" stroke="#142e42" stroke-width="4"/>
+      <rect x="-23" y="0" width="46" height="4.5" rx="2" fill="#ffd16a"/>
+      <circle r="6.8" fill="#e1e8de" stroke="#192f40" stroke-width="3.2"/>
+    </g>
+    <g id="foot" stroke="#172f41">
+      <path d="M-34-24Q-26-31-14-23Q-7-21 4-24Q28-31 40-27Q47-24 40-19Q55-20 58-15Q58-11 52-9Q70-3 58 2Q48 6 23 1L-18-2Q-41-3-34-24Z"
+        fill="url(#sock)" stroke-width="5.5"/>
+      <path d="M-30-12Q-19-8 3-9Q32-10 57 0L-19-4Q-30-5-30-12Z" fill="#e2642c" stroke="none"/>
+      <path d="M13-18Q28-19 40-19M17-13Q35-14 52-9" fill="none" stroke="#ae4c29" stroke-width="3"/>
+      <path d="M-12-18L14-23" stroke="#ffe794" stroke-width="3.2"/>
+    </g>
+    <g id="chainwheel">
+      <circle r="33" fill="#dce6d9" stroke="#17374b" stroke-width="4"/>
+      <circle r="25" fill="#24485b" stroke="#133348" stroke-width="2"/>
+      <path d="M0 0V-26M0 0L24.7-8M0 0L15.3 21M0 0L-15.3 21M0 0L-24.7-8" fill="none" stroke="#b1c7c6" stroke-width="7"/>
+      <circle r="11" fill="#e65835" stroke="#153245" stroke-width="3.5"/>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(475 650)">
+      <use href="#spokes" id="backSpin"/><use href="#tyre"/>
+    </g>
+    <g transform="translate(941 650)">
+      <use href="#spokes" id="frontSpin"/><use href="#tyre"/>
+    </g>
+    <g fill="none">
+      <path d="M336 591L475 650L403 520M790 662L941 650L816 567" stroke="#233f50" stroke-width="4.2"/>
+      <use href="#mudguards" stroke="#163244" stroke-width="14"/>
+      <use href="#mudguards" stroke="#ed4936" stroke-width="7"/>
+      <use href="#mudguards" stroke="#ff9f69" stroke-width="2.5" transform="translate(0 -2)"/>
+      <path d="M323 618L326 606" stroke="#173344" stroke-width="12"/>
+      <path d="M323 618L326 606" stroke="#ff5737" stroke-width="5"/>
+    </g>
+    <g fill="#142f42">
+      <circle cx="475" cy="650" r="16"/><circle cx="941" cy="650" r="15"/>
+    </g>
+
+    <g id="farSide">
+      <g fill="none">
+        <path id="farArmEdge" stroke="#183349" stroke-width="15"/>
+        <path id="farArm" stroke="#93a9a6" stroke-width="8"/>
+        <path id="farLegEdge" stroke="#142e42" stroke-width="32"/>
+        <path id="farLeg" stroke="#e47a24" stroke-width="21"/>
+        <path id="farShine" stroke="#ffab30" stroke-width="6"/>
+      </g>
+      <g id="farPedal"><use href="#pedal"/><use href="#foot" y="-5"/><circle cx="-23" cy="-26" r="9.8" fill="#e47a24"/></g>
+    </g>
+
+    <g fill="none">
+      <use href="#stays" stroke="#132f43" stroke-width="17"/>
+      <use href="#stays" stroke="#e64232" stroke-width="9"/>
+      <use href="#stays" stroke="#ff8453" stroke-width="3" transform="translate(0 -2)"/>
+      <path d="M804 376C908 359 934 430 861 488C829 512 863 524 873 544M786 386C771 422 808 469 834 472" stroke="#19384b" stroke-width="4"/>
+      <path d="M574 442L594 495" stroke="#142f42" stroke-width="21"/>
+      <path d="M574 442L594 495" stroke="#94abb0" stroke-width="12"/>
+      <path d="M581 447L596 488" stroke="#efefda" stroke-width="3.5"/>
+      <use href="#steering" stroke="#132f43" stroke-width="21"/>
+      <use href="#steering" stroke="#94acb4" stroke-width="12"/>
+      <use href="#steering" stroke="#fef8e1" stroke-width="4" transform="translate(3 -1)"/>
+      <use href="#fork" stroke="#132f43" stroke-width="20"/>
+      <use href="#fork" stroke="#fb5038" stroke-width="11"/>
+      <use href="#fork" stroke="#ffad6a" stroke-width="3" transform="translate(2 -2)"/>
+      <use href="#tubes" stroke="#132f43" stroke-width="25"/>
+      <use href="#tubes" stroke="#f54532" stroke-width="16"/>
+      <use href="#tubes" stroke="#ff8853" stroke-width="4.5" transform="translate(1 -4)"/>
+      <path d="M713 605L757 580M694 616L701 612M825 457L836 490M759 493L772 492M783 492L789 492" stroke="#fff2c6" stroke-width="11" stroke-linecap="butt" style="stroke-linecap:butt"/>
+      <path d="M579 476L596 470M816 454L843 445M846 541L873 533" stroke="#163247" stroke-width="12"/>
+      <path d="M579 475L596 469M816 453L843 444M846 540L873 532" stroke="#b8cccb" stroke-width="5"/>
+      <path d="M538 441Q548 475 580 460L610 445" stroke="#132e41" stroke-width="7.5"/>
+    </g>
+    <path d="M510 432Q510 418 547 422L620 433Q641 435 638 446Q636 453 613 452L549 456Q509 457 510 432Z" fill="#984124" stroke="#142f42" stroke-width="6"/>
+    <path d="M513 434Q517 419 555 426L622 437Q630 438 633 442L556 443Q518 446 513 434Z" fill="#e38145"/>
+    <circle cx="532" cy="444" r="3" fill="#ffe3ab"/>
+    <circle cx="543" cy="444" r="3" fill="#ffe3ab"/>
+    <use href="#axle" x="941" y="650"/>
+    <g transform="translate(475 650)">
+      <circle r="22" fill="#839ba4" stroke="#112f43" stroke-width="4.5"/>
+      <circle r="16" fill="#243f50" stroke="#e3ecd9" stroke-width="3" stroke-dasharray="6 3"/>
+      <use href="#axle"/>
+    </g>
+    <use href="#chain" stroke="#132e42" fill="none" stroke-width="8"/>
+    <use href="#chain" id="links" stroke="#96adb2" fill="none" stroke-width="2.6" stroke-dasharray="3.5 7"/>
+    <g transform="translate(650 640)"><use id="sprocket" href="#chainwheel"/></g>
+
+    <g id="nearSide">
+      <g fill="none">
+        <path id="nearArmEdge" stroke="#142e42" stroke-width="18"/>
+        <path id="nearArm" stroke="#c3d0c9" stroke-width="10"/>
+        <circle cx="650" cy="640" r="9" stroke="#163247" stroke-width="4.5" fill="#eceddf"/>
+        <circle cx="650" cy="640" r="3.5" fill="#233a49"/>
+        <path id="nearLegEdge" stroke="#142e42" stroke-width="34"/>
+        <path id="nearLeg" stroke="#ffac2b" stroke-width="22"/>
+        <path id="nearShine" stroke="#ffda62" stroke-width="6"/>
+      </g>
+      <g id="nearPedal"><use href="#pedal"/><use href="#foot" y="-5"/><circle cx="-23" cy="-26" r="10.5" fill="#ffac2b"/></g>
+    </g>
+
+    <path d="M778 373L822 374" stroke="#132e42" stroke-width="25"/>
+    <path d="M778 373L821 374" stroke="#a55332" stroke-width="16"/>
+    <path d="M790 368L821 369" stroke="#ed9a55" stroke-width="4"/>
+    <path d="M816 365V383" stroke="#1e3845" stroke-width="6"/>
+    <g id="bell" transform="translate(848 369)" stroke="#143348" stroke-width="4.5">
+      <path d="M-14 6L-2 0V-14M-16-10L-24-20" stroke-width="7" fill="none"/>
+      <path d="M-18-6C-18-34 18-34 18-6Z" fill="#ffb524"/>
+      <path d="M-12-13Q-10-19-4-19" stroke="#ffefae" fill="none" stroke-width="3.5"/>
+      <path d="M-20-5H20M0-25V-28" stroke-width="6"/>
+    </g>
+  </g>
+
+  <g stroke="#142f42" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g id="rider">
+      <g id="ribbons"></g>
+      <path d="M493 332Q411 326 336 284Q310 269 321 297Q333 321 368 338Q343 330 351 348Q364 366 416 372Q399 382 425 389L498 384Z" fill="#203e54"/>
+      <path d="M330 292Q369 316 419 329Q382 331 351 311Z" fill="#497188" stroke="none"/>
+      <path d="M598 247C551 274 499 297 399 300Q368 300 393 318L415 331Q386 330 409 350L436 364C462 411 512 444 577 444C665 444 727 397 714 339Q708 311 693 277Z" fill="url(#plume)"/>
+      <path d="M413 317Q466 356 549 341Q506 352 465 347Q497 407 581 421Q657 430 704 379C670 444 568 457 501 421Q462 401 438 361L413 349Q400 337 408 335L435 338Z" stroke="none" fill="#b6d6dc"/>
+      <path d="M437 338L414 330M454 366L434 362" fill="none" stroke-width="4"/>
+      <path d="M587 270Q610 320 684 326L698 300Z" fill="#89bac9" stroke="none"/>
+      <path d="M460 312Q497 317 524 303M491 327L512 322" stroke="#a6cbd3" stroke-width="5" fill="none"/>
+
+      <g id="head">
+        <path d="M581 261C633 219 612 223 615 202Q580 216 592 198Q607 186 610 176Q566 186 583 166Q607 148 615 126C647 52 753 60 782 129C803 177 780 222 743 240Q703 268 697 303Z" fill="url(#plume)"/>
+        <path d="M591 165Q615 158 635 137Q613 191 650 230Q662 247 693 268C651 261 627 253 606 241Q622 224 619 197L600 202Q613 186 617 171Z" fill="#bbdbe0" stroke="none"/>
+        <path d="M695 296Q701 276 721 257Q729 250 748 229L729 191Q713 221 673 227Q704 242 687 278Z" stroke="none" fill="#d4e8e6"/>
+        <path d="M735 190Q783 178 866 201L1084 223Q1071 254 983 290C921 317 843 328 788 285C761 264 754 231 735 190Z" fill="url(#pouch)"/>
+        <path d="M753 211Q783 267 842 283Q898 301 970 279Q1019 265 1061 244Q1004 287 926 302C850 317 791 294 770 253Z" fill="#ee602a" stroke="none"/>
+        <path d="M774 222Q796 271 844 289M800 222Q818 264 867 283" stroke="#df6824" stroke-width="4" fill="none"/>
+        <path d="M737 192C749 186 746 154 775 154Q854 155 1061 200Q1104 209 1096 235Q1090 254 1080 245Q1077 231 1066 230C953 218 788 227 737 192Z" fill="url(#bill)"/>
+        <path d="M764 175Q776 154 834 167L1032 199Q838 176 764 175Z" fill="#fff3a6" stroke="none"/>
+        <path d="M1066 220Q1086 221 1085 244Q1099 230 1088 217Q1078 206 1048 203Z" fill="#ff8230" stroke="none"/>
+        <path d="M742 188Q731 189 728 198M776 178L788 179" stroke-width="5" fill="none"/>
+        <path d="M867 198L946 206" stroke="#ffed87" stroke-width="4" fill="none"/>
+        <ellipse cx="677" cy="200" rx="23" ry="12" fill="#ffae83" stroke="none"/>
+        <path d="M665 203L671 197M676 204L682 198M687 203L692 198" stroke="#e86f50" stroke-width="3.2"/>
+        <g transform="translate(713 160)">
+          <g id="eye">
+            <ellipse rx="22" ry="25" fill="#fff" stroke-width="5"/>
+            <ellipse cx="6" cy="1" rx="14.5" ry="19" fill="#142e42" stroke="none"/>
+            <circle cx="10" cy="-7" r="5" fill="#fff" stroke="none"/>
+            <circle cx="2" cy="7" r="2.2" fill="#fff" stroke="none"/>
+          </g>
+          <path id="lid" d="M-17 3Q0-10 17 3" fill="none" opacity="0"/>
+        </g>
+        <path d="M686 132Q698 119 715 122" fill="none"/>
+        <g transform="rotate(-8 684 110)">
+          <path d="M607 131C598 80 631 42 688 44Q740 45 768 105Z" fill="url(#red)"/>
+          <path d="M612 120Q607 80 648 57Q630 75 640 112Z" fill="#bb2530" stroke="none"/>
+          <path d="M669 49Q713 49 737 108L705 112Q703 66 669 49Z" fill="#ffedbd" stroke="none"/>
+          <path d="M673 48Q638 68 646 115" fill="none" stroke="#8e2732" stroke-width="3.5"/>
+          <ellipse cx="675" cy="45" rx="12" ry="6" fill="#ed4832" stroke-width="5"/>
+          <path d="M605 118Q682 101 753 101Q840 92 837 108Q832 125 765 123C711 107 659 124 609 136Z" fill="#ee4935"/>
+          <path d="M738 115Q798 104 832 109Q817 123 767 120Z" fill="#ad2831" stroke="none"/>
+          <path d="M620 123Q652 115 674 115" stroke="#ffb078" fill="none" stroke-width="3.5"/>
+        </g>
+      </g>
+      <path d="M595 234Q633 262 704 268Q722 269 706 301Q695 314 638 293Q604 282 580 258Z" fill="url(#red)"/>
+      <path d="M614 267Q650 291 704 289L700 300Q668 304 614 267Z" fill="#b8232d" stroke="none"/>
+      <path d="M625 256Q651 269 691 273" stroke="#ff9968" stroke-width="4" fill="none"/>
+      <path d="M598 235Q580 224 570 247Q559 270 592 276Q614 276 616 252Q616 240 598 235Z" fill="#fa4b31"/>
+      <path d="M580 250Q584 240 594 241" stroke="#ffa569" stroke-width="5" fill="none"/>
+    </g>
+
+    <g id="wing">
+      <path d="M562 306C602 293 635 316 666 336C701 356 742 344 776 349Q807 350 805 371Q805 392 785 392Q775 399 754 395C705 408 634 417 577 383Q541 361 546 331" fill="url(#plume)"/>
+      <path d="M550 344C580 384 648 390 710 377L758 369L775 382L770 392Q749 392 725 398C649 412 563 392 550 344Z" fill="#b1d3db" stroke="none"/>
+      <path d="M741 349Q770 345 788 351Q809 355 804 374Q803 390 786 392Q775 401 754 395L736 398Q753 387 736 383Q753 371 735 370Q752 360 741 349Z" fill="#204059" stroke-width="4.8"/>
+      <path d="M758 358Q783 352 793 367" fill="none" stroke="#50798b" stroke-width="4.5"/>
+      <path d="M786 392Q790 381 780 373M768 395Q775 381 762 377" fill="none" stroke-width="4.3"/>
+      <path d="M669 364Q696 370 739 365M682 379Q702 382 736 378M603 339Q618 357 634 351Q645 365 660 361M577 343Q590 356 601 355" fill="none" stroke="#85adbe" stroke-width="4.5"/>
+    </g>
+  </g>
+  <g id="grass"></g>
+</svg>
+<div id="controls" role="group" aria-label="动画控制">
+  <button id="rate" type="button" title="切换速度" aria-label="播放速度 1 倍">1×</button>
+  <button id="toggle" type="button" title="暂停或播放（空格键）" aria-label="暂停">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M5 4H9V18H5ZM13 4H17V18H13Z"/>
+      <path class="play" d="M6 3L19 11L6 19Z"/>
+    </svg>
+  </button>
+</div>
+<script>
+'use strict';
+const query = new URLSearchParams(location.search);
+if (query.has('embed')) document.body.classList.add('embed');
+const $ = id=>document.getElementById(id);
+const {sin,cos,PI,max,min,abs,hypot,sqrt}=Math, circle=2*PI;
+const tf=(id,value)=>$(id).setAttribute('transform',value);
+const path=(id,d)=>$(id).setAttribute('d',d);
+const move=(x,y)=>'translate('+x+' '+y+')';
+const turn=(angle,x=0,y=0)=>'rotate('+angle+' '+x+' '+y+')';
+const mod=(n,l)=>(n%l+l)%l;
+let W=1440,H=900,left=0,topY=0,extra=0,sunX=1180;
+let seed=284;
+function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const scenery=[];
+function band(id,period,v,html,y=0) {
+  const copies=Math.ceil(W/period)+4;
+  let markup='';
+  for(let i=0;i<copies;i++)markup+='<g transform="translate('+period*i+' 0)">'+html+'</g>';
+  $(id).innerHTML=markup;
+  scenery.push(t=>tf(id,move(left-mod(v*t+left,period)-period,y)));
+}
+function use(id,x,y,s=1){return '<use href="#'+id+'" transform="'+move(x,y)+' scale('+s+')"/>'}
+function line(x,y,w,h,c,o=1){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+h/2+'" fill="'+c+'" opacity="'+o+'"/>'}
+function landscape(){
+  const iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight);
+  W=max(872,900*iw/ih);H=W*ih/iw;
+  extra=H-900;left=720-W/2;topY=-extra*.57;
+  $('coast').setAttribute('viewBox',[left,topY,W,H].join(' '));
+  $('sky').setAttribute('y1',topY-60);
+  sunX=720+W*.355;
+  tf('sun',move(sunX,213-extra*.32));
+  seed=284;scenery.length=0;
+  band('cloudsFar',1690,6,use('wisp',78,128-extra*.36,.8)+use('cloud',300,411,1.2)+use('wisp',1130,263-extra*.25,1.24)+use('cloud',1215,396,1.4)+use('cloud',600,-45-extra*.38,1.34));
+  band('cloudsNear',1980,14,use('cloud',-96,268-extra*.16,1.25)+use('wisp',1305,132-extra*.16,.83)+use('cloud',1440,294,1.1)+use('wisp',60,351,1.2)+use('cloud',810,-127-extra*.16,1.13));
+  band('headlands',1730,9,use('capes',0,0));
+  band('lighthouse',1950,18,use('beacon',183,515,.94));
+  band('boats',1750,37,use('yacht',1243,604,.98)+use('yacht',1460,551,.51)+use('yacht',307,578,.57));
+  let water='',foam='',road='',gold='';
+  for(let i=0;i<96;i++)water+=line(rand()*1490,521+rand()*178,12+rand()*126,1+rand()*4,i%3?'#faffdd':'#148faf',.21+rand()*.43);
+  for(let i=0;i<44;i++)foam+=line(rand()*1130,639+rand()*61,8+rand()*112,2+rand()*6,i%3?'#fffee4':'#23bcae',.53);
+  for(let i=0;i<47;i++)road+=line(rand()*1550,734+rand()*100,12+rand()*112,2+rand()*5,i%2?'#fff9d4':'#df905b',i%2?.68:.29);
+  for(let i=0;i<60;i++)gold+=line((rand()+rand()-1)*142-40,517+rand()*170,7+rand()*86,1.6+rand()*4,'#fffad6',.74);
+  $('glitter').innerHTML=gold;
+  band('ripples',1490,41,water);band('surf',1130,86,foam);
+  band('paving',1550,circle*142*1.5/1.6,road);
+  $('gulls').innerHTML='<path/><path/><path/><path/>';
+  plantDunes();
+}
+function plantDunes(){
+  let g='<path fill="#67b786" d="M-1 58Q200 27 400 53T800 61Q998 38 1201 58V6000H-1Z"/>';
+  for(let j=0;j<10;j++){
+    let x=j*120, y=54+13*sin(j*1.8);
+    g+='<g transform="'+move(x,y)+'">';
+    for(let k=0;k<14;k++){
+      let h=24+rand()*72, lean=rand()*135-74, b=rand()*137-70;
+      g+='<path d="M'+b+' 32q-2 -40 '+lean+' '+(-h)+'q'+(-lean*.55)+' '+(h*.59)+' '+(25-lean)+' '+h+'Z" fill="'+['#208c78','#318980','#70b45c','#8fc65b'][k%4]+'"/>';
+    }
+    if(j%2===0)g+='<path d="M0 30Q-4-33-32-38" fill="none" stroke="#2e7a67" stroke-width="6"/><path fill="#ff7b3c" d="M-35-31Q-62-43-53-52Q-46-59-37-46Q-40-68-25-59Q-19-54-26-46Q-5-54-12-41Q-17-31-35-31Z"/><circle cx="-32" cy="-39" r="6" fill="#ffdf63"/>';
+    g+='</g>';
+  }
+  g+='<path fill="#248a79" d="M-1 68Q161 52 305 77T610 70T907 79Q1060 94 1201 68V6000H-1Z"/>';
+  if(extra>100){
+    for(let i=0;i<85;i++){
+      const x=rand()*1200,y=100+rand()*extra*.4;
+      g+='<path transform="'+move(x,y)+'" fill="'+['#197471','#339b7c','#54ac77'][i%3]+'" d="M-22-34Q-1-34 2-10Q9-30 30-31Q18-8 0 0Q-14-6-22-34Z"/>';
+      if(i%4===0)g+='<g transform="'+move(x,y-21)+'"><path d="M0 5Q-34 7-24-10Q-19-17-9-8Q-17-31-3-30Q9-29 6-12Q27-25 26-8Q25 5 0 5Z" fill="'+(i%8?'#ffac38':'#fff2cf')+'"/><circle r="8" cy="-4" fill="#f98a36"/></g>';
+    }
+  }
+  band('grass',1200,310,g,853+extra*.065);
+}
+
+function pedal(side,a,bob){
+  const near=side==='near',x=650+60*cos(a),y=640+60*sin(a);
+  const roll=(4+8*sin(a-.68))*PI/180;
+  const hx=near?604:587,hy=416+bob;
+  const ax=x-23*cos(roll)+22*sin(roll),ay=y-23*sin(roll)-22*cos(roll);
+  const dx=ax-hx,dy=ay-hy,d=hypot(dx,dy);
+  const u=(132*132-144*144+d*d)/(2*d),v=sqrt(max(0,132*132-u*u));
+  const kx=hx+(dx*u+dy*v)/d,ky=hy+(dy*u-dx*v)/d;
+  const arm='M650 640L'+x+' '+y;
+  const leg='M'+hx+' '+hy+'L'+kx+' '+ky+'L'+ax+' '+ay;
+  path(side+'ArmEdge',arm);path(side+'Arm',arm);
+  path(side+'LegEdge',leg);path(side+'Leg',leg);
+  path(side+'Shine',leg);tf(side+'Shine',move(3,-4));
+  tf(side+'Pedal',move(x,y)+turn(roll*180/PI));
+}
+function scarf(){
+  $('ribbons').innerHTML=[0,1].map(j=>'<g><path id="tail'+j+'" fill="'+(j?'#f54131':'#bf292d')+'"/><path id="trim'+j+'" fill="#fff2c9" stroke="none"/></g>').join('');
+}
+function flutter(j,a){
+  const p=(r,s)=>[591-r*(j?276:205),251+r*(j?-44:18)+(4+13*r)*sin(r*8-a*2+j*.8)+s*(j?16:12)*(1+.18*sin(6*r-a*2))];
+  function part(r0,r1,n,frac,back){
+    let points=[];
+    for(let i=0;i<=n;i++)points.push(p(r0+(r1-r0)*(back?n-i:i)/n,frac).join(' '));
+    return points.join('L');
+  }
+  path('tail'+j,'M'+part(0,1,30,-1,false)+'L'+p(.934,0).join(' ')+'L'+part(0,1,30,1,true)+'Z');
+  const stripe=r=>'M'+part(r,r+.022,3,-.86,false)+'L'+part(r,r+.022,3,.86,true)+'Z';
+  path('trim'+j,stripe(.81)+stripe(.861));
+}
+function drawScene(t){
+  const a=t*circle/1.6+.9,deg=a*180/PI;
+  for(const f of scenery)f(t);
+  tf('glitter',move(sunX+5*sin(t*1.5),2.3*cos(t*2)));
+  [...$('gulls').children].forEach((g,i)=>{
+    let x=left+mod([340,402,279,1270][i]-left-29*t+50,W+100)-50;
+    let y=[136,109,167,316][i]-extra*.22+sin(t*1.3+i)*9;
+    const flap=10+10*sin(3.6*t+i*1.52);
+    g.setAttribute('d','M-26 '+(-flap)+'Q-10 '+(-flap-1)+' 0 3Q8 '+(-flap-5)+' 22 '+(-flap-5));
+    g.setAttribute('transform',move(x,y)+' scale('+[1,.67,.58,.71][i]+')');
+  });
+  const bob=2.6*sin(a*2-.32),drift=2*sin(a);
+  tf('rider',move(drift,bob)+turn(.68*sin(a),587,428));
+  tf('head',turn(1.05*sin(2*a-.62)+1.35*sin(a*.5),649,267));
+  tf('wing',turn(-bob*.25,783,375));
+  flutter(0,a);flutter(1,a);
+  const blink=mod(t,5.6),open=min(1,abs(blink-1.94)/.099,abs(blink-5.1)/.092);
+  tf('eye','scale(1 '+max(.015,open)+')');
+  $('lid').setAttribute('opacity',open<.18?1:0);
+  tf('backSpin',turn(deg*1.5));tf('frontSpin',turn(deg*1.5+36));
+  tf('sprocket',turn(deg));
+  $('links').setAttribute('stroke-dashoffset',-mod(a*36,10.5));
+  pedal('far',a+PI,bob);pedal('near',a,bob);
+}
+let seconds=query.has('t')?Number(query.get('t'))||0:0;
+let last=0,rate=1,playing=!query.has('still')&&!window.__controlled&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hideTimer,frame;
+function wake(){
+  document.body.classList.add('awake');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>document.body.classList.remove('awake'),1900);
+}
+function animate(now){
+  if(!playing||document.hidden)return;
+  if(last)seconds+=min(.1,(now-last)/1000)*rate;
+  last=now;drawScene(seconds);frame=requestAnimationFrame(animate);
+}
+function sync(){
+  cancelAnimationFrame(frame);last=0;
+  document.body.classList.toggle('paused',!playing);
+  $('toggle').setAttribute('aria-label',playing?'暂停':'继续播放');
+  if(playing&&!document.hidden)frame=requestAnimationFrame(animate);
+}
+function setPlaying(next){playing=Boolean(next);sync()}
+function seek(t){playing=false;seconds=Number(t)||0;drawScene(seconds);sync()}
+function replay(auto=true){seconds=0;drawScene(0);playing=Boolean(auto);sync()}
+function toggle(){playing=!playing;wake();sync()}
+$('toggle').onclick=toggle;
+if(!query.has('embed')){
+  $('coast').onclick=toggle;
+  window.addEventListener('pointermove',wake,{passive:true});
+  window.addEventListener('keydown',e=>{
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)toggle()}
+  });
+}
+$('rate').onclick=()=>{
+  rate=rate===1?1.5:rate===1.5?2:rate===2?.5:1;
+  $('rate').textContent=rate+'×';
+  $('rate').setAttribute('aria-label','播放速度 '+rate+' 倍');
+  wake();
+};
+window.gptClock={
+  play:()=>setPlaying(true),
+  pause:()=>setPlaying(false),
+  replay,
+  seek,
+  getState:()=>({playing,time:seconds,rate})
+};
+window.addEventListener('message',e=>{
+  const msg=e.data;if(!msg||msg.type!=='duel-ctrl')return;
+  if(msg.cmd==='play')setPlaying(true);
+  else if(msg.cmd==='pause')setPlaying(false);
+  else if(msg.cmd==='replay')replay(msg.autoplay!==false);
+  else if(msg.cmd==='seek')seek(msg.time);
+});
+document.addEventListener('visibilitychange',sync);
+window.addEventListener('resize',()=>{landscape();drawScene(seconds)});
+scarf();landscape();drawScene(seconds);sync();
+</script>
+</body>
+</html>

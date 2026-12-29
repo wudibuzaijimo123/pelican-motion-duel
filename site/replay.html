@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:;">
+<title>过程重演 · 鹈鹕骑自行车三模型同屏创作</title>
+<style>
+  :root {
+    --bg: #08131c;
+    --panel: #0f1f2d;
+    --panel-border: rgba(255, 241, 218, 0.14);
+    --text: #f7f3ea;
+    --muted: #9eb3c4;
+    --gpt: #ff6243;
+    --gemini: #4da3ff;
+    --deepseek: #2dd4bf;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050c12;
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #viewport {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background:
+      radial-gradient(900px 560px at 18% 6%, rgba(77, 163, 255, 0.12), transparent 65%),
+      radial-gradient(860px 640px at 88% 92%, rgba(45, 212, 191, 0.11), transparent 62%),
+      linear-gradient(180deg, #091620 0%, #07111a 100%);
+    overflow: hidden;
+    transform-origin: center center;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 18px;
+    gap: 14px;
+  }
+  body.render-mode #viewport {
+    display: block;
+  }
+  body.render-mode #stage {
+    transform: none !important;
+  }
+  body.render-mode #interactive-bar {
+    display: none !important;
+  }
+
+  /* Header */
+  .top-header {
+    position: relative;
+    flex: none;
+    height: 108px;
+    padding: 14px 22px 16px;
+    border-radius: 20px;
+    background: rgba(15, 31, 45, 0.88);
+    border: 1.5px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .replay-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fff6e6;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    flex: none;
+  }
+  .replay-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff7e8;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff9ef;
+    white-space: nowrap;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .phase-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex: none;
+  }
+  .phase-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 245, 224, 0.09);
+    border: 1px solid rgba(255, 245, 224, 0.18);
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffe5b4;
+    white-space: nowrap;
+  }
+  .clock-readout {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: #a9c0d1;
+  }
+  .progress-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gpt), var(--gemini), var(--deepseek));
+  }
+
+  /* 3 Equal Vertical Bands */
+  .bands {
+    flex: 1;
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    min-height: 0;
+  }
+  .band {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1.5px solid var(--panel-border);
+    box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.72);
+    min-height: 0;
+  }
+  .band-head {
+    flex: none;
+    height: 50px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(8, 18, 28, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .author-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .accent-bar {
+    width: 10px;
+    height: 24px;
+    border-radius: 999px;
+    flex: none;
+  }
+  .band[data-key="gpt"] .accent-bar { background: var(--gpt); }
+  .band[data-key="gemini"] .accent-bar { background: var(--gemini); }
+  .band[data-key="deepseek"] .accent-bar { background: var(--deepseek); }
+  .model-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #fffaf0;
+  }
+  .tier-chip {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8ebd4;
+  }
+  .band[data-key="gpt"] .tier-chip { border-color: rgba(255, 98, 67, 0.5); background: rgba(255, 98, 67, 0.16); color: #ffd4cb; }
+  .band[data-key="gemini"] .tier-chip { border-color: rgba(77, 163, 255, 0.5); background: rgba(77, 163, 255, 0.16); color: #d1e7ff; }
+  .band[data-key="deepseek"] .tier-chip { border-color: rgba(45, 212, 191, 0.5); background: rgba(45, 212, 191, 0.16); color: #c7fff6; }
+  .band-status {
+    font-size: 15px;
+    font-weight: 600;
+    color: #b7cad9;
+    white-space: nowrap;
+  }
+
+  .canvas-box {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    background: #0d1d29;
+    overflow: hidden;
+  }
+  .draft-grid {
+    position: absolute;
+    inset: 0;
+    background-color: #f8f4ea;
+    background-image:
+      linear-gradient(rgba(30, 64, 92, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 64, 92, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+  }
+  .work-frame {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: transparent;
+    pointer-events: none;
+  }
+  .cursor-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .fallback-curtain {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: #f8f4ea;
+    opacity: 0;
+  }
+
+  /* Interactive playback bar (hidden during MP4 capture) */
+  #interactive-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(11, 23, 34, 0.9);
+    border: 1px solid rgba(255, 240, 214, 0.22);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  #interactive-bar button {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff8ec;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #interactive-bar button:hover { background: rgba(255, 255, 255, 0.2); }
+  #interactive-bar input[type="range"] {
+    width: 180px;
+    accent-color: #4da3ff;
+    cursor: pointer;
+  }
+  #interactive-bar .bar-time {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    color: #c5d7e6;
+    min-width: 78px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <header class="top-header">
+      <div class="title-block">
+        <div class="title-row">
+          <span class="replay-badge"><span class="replay-dot"></span>过程重演</span>
+          <h1>鹈鹕骑自行车 · 三模型同屏创作</h1>
+        </div>
+        <p class="subtitle">同题 SVG 矢量动画分层路径重演 · 末尾三版同步完整试骑</p>
+      </div>
+      <div class="phase-box">
+        <div class="phase-pill" id="phaseLabel">01 轮廓与轮组</div>
+        <div class="clock-readout" id="clockReadout">00.0s / 28.0s</div>
+      </div>
+      <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+    </header>
+
+    <section class="bands">
+      <article class="band" data-key="gpt">
+        <div class="band-head">
+          <div class="author-meta">
+            <span class="accent-bar"></span>
+            <span class="model-name">GPT-6.3-Astra</span>
+            <span class="tier-chip">Ultra</span>
+          </div>
+          <span class="band-status" id="status-gpt">准备绘制</span>
+        </div>
+        <div class="canvas-box" id="box-gpt">
+          <div class="draft-grid" id="grid-gpt"></div>
+          <iframe class="work-frame" id="frame-gpt" title="GPT-6.3-Astra Ultra 动画"></iframe>
+          <div class="fallback-curtain" id="curtain-gpt"></div>
+          <svg class="cursor-overlay" id="overlay-gpt" viewBox="0 0 1044 510"></svg>
+        </div>
+      </article>
+
+      <article class="band" data-key="gemini">
+        <div class="band-head">
+          <div class="author-meta">
+            <span class="accent-bar"></span>
+            <span class="model-name">Gemini 4 Neon</span>
+            <span class="tier-chip">Extra High</span>
+          </div>
+          <span class="band-status" id="status-gemini">准备绘制</span>
+        </div>
+        <div class="canvas-box" id="box-gemini">
+          <div class="draft-grid" id="grid-gemini"></div>
+          <iframe class="work-frame" id="frame-gemini" title="Gemini 4 Neon Extra High 动画"></iframe>
+          <div class="fallback-curtain" id="curtain-gemini"></div>
+          <svg class="cursor-overlay" id="overlay-gemini" viewBox="0 0 1044 510"></svg>
+        </div>
+      </article>
+
+      <article class="band" data-key="deepseek">
+        <div class="band-head">
+          <div class="author-meta">
+            <span class="accent-bar"></span>
+            <span class="model-name" id="deepseekName">DeepSeek-V4.1-Flash (1214)</span>
+            <span class="tier-chip" id="deepseekTier">High</span>
+          </div>
+          <span class="band-status" id="status-deepseek">准备绘制</span>
+        </div>
+        <div class="canvas-box" id="box-deepseek">
+          <div class="draft-grid" id="grid-deepseek"></div>
+          <iframe class="work-frame" id="frame-deepseek" title="DeepSeek 动画"></iframe>
+          <div class="fallback-curtain" id="curtain-deepseek"></div>
+          <svg class="cursor-overlay" id="overlay-deepseek" viewBox="0 0 1044 510"></svg>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
+
+<div id="interactive-bar" role="group" aria-label="过程重演控制">
+  <button id="btnPlay" type="button">暂停</button>
+  <button id="btnReplay" type="button">重播</button>
+  <input id="scrubber" type="range" min="0" max="28" step="0.05" value="0" aria-label="过程重演时间轴">
+  <span class="bar-time" id="barTime">00.0 / 28.0s</span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const query = new URLSearchParams(location.search);
+  const RENDER_MODE = query.has('render');
+  if (RENDER_MODE) document.body.classList.add('render-mode');
+
+  // DeepSeek label can be overridden via ?dsName=...&dsTier=...
+  if (query.get('dsName')) document.getElementById('deepseekName').textContent = query.get('dsName');
+  if (query.get('dsTier')) document.getElementById('deepseekTier').textContent = query.get('dsTier');
+
+  const DURATION = 28.0;
+  const FPS = 30;
+  const RIDE_START = 19.0; // Last 9.0 seconds = synchronized 3-model live riding!
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const stageEl = document.getElementById('stage');
+  function fitStage() {
+    if (RENDER_MODE) {
+      stageEl.style.transform = 'none';
+      return;
+    }
+    const vw = Math.max(200, window.innerWidth);
+    const vh = Math.max(200, window.innerHeight);
+    const scale = Math.min(vw / 1080, vh / 1920);
+    stageEl.style.transform = `scale(${scale.toFixed(4)})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // 5 distinct colored collaborative cursors per canvas
+  const BUCKETS = [
+    { key: 'wheel',   label: '轮圈', color: '#0ea5e9', start: 0.2,  end: 7.4,  fillStart: 7.0,  fillEnd: 10.6 },
+    { key: 'frame',   label: '车架', color: '#f97316', start: 0.9,  end: 9.0,  fillStart: 8.6,  fillEnd: 12.2 },
+    { key: 'drive',   label: '传动', color: '#facc15', start: 2.0,  end: 10.2, fillStart: 9.8,  fillEnd: 13.0 },
+    { key: 'pelican', label: '鹈鹕', color: '#ec4899', start: 3.0,  end: 13.6, fillStart: 12.0, fillEnd: 16.0 },
+    { key: 'scene',   label: '海岸', color: '#10b981', start: 4.8,  end: 15.2, fillStart: 13.2, fillEnd: 17.6 },
+  ];
+
+  function createCursorNode(overlay, bucket) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('opacity', '0');
+    g.innerHTML = `
+      <circle cx="0" cy="0" r="5" fill="${bucket.color}" opacity="0.32"></circle>
+      <path d="M 0 0 L 2 24 L 8.5 18.2 L 13.6 28.5 L 17.8 26.4 L 12.6 16.3 L 21.5 15.8 Z"
+            fill="${bucket.color}" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path>
+      <path d="M 0 0 L 2 24 L 8.5 18.2 L 13.6 28.5 L 17.8 26.4 L 12.6 16.3 L 21.5 15.8 Z"
+            fill="none" stroke="#08131c" stroke-width="0.9" stroke-linejoin="round"></path>
+      <g transform="translate(20, 22)">
+        <rect x="0" y="-11" width="44" height="20" rx="10" fill="${bucket.color}" stroke="#ffffff" stroke-width="1.5"></rect>
+        <text x="22" y="3" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" font-family="Microsoft YaHei, PingFang SC, sans-serif">${bucket.label}</text>
+      </g>`;
+    overlay.appendChild(g);
+    return g;
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function smoothstep(a, b, x) {
+    const u = clamp((x - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  }
+
+  function classifyElement(el, modelKey) {
+    const chain = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (cur.id) chain.push(cur.id.toLowerCase());
+      if (cur.classList && cur.classList.length) chain.push(Array.from(cur.classList).join(' ').toLowerCase());
+      cur = cur.parentElement;
+    }
+    const sig = chain.join(' ');
+
+    if (/wheel|spoke|tyre|tire|fender|mudguard|axle|rear|front/.test(sig) && !/head|pelican|wing|frame|fork/.test(sig)) {
+      return 'wheel';
+    }
+    if (/chain|crank|pedal|cog|sprocket|ring|drive|link/.test(sig)) {
+      return 'drive';
+    }
+    if (/rider|pelican|bird|skull|head|jaw|beak|pouch|wing|scarf|ribbon|silk|tail|crest|eye|cap|body|leg|foot|knee/.test(sig)) {
+      return 'pelican';
+    }
+    if (/frame|fork|steer|saddle|handle|basket|bell|lamp|machine|bike-frame|headlamp|stay|tube|fish/.test(sig)) {
+      return 'frame';
+    }
+    if (/sky|sun|cloud|sea|ocean|wave|tide|boat|sail|yacht|hill|cape|dune|palm|fence|road|pavement|paving|grass|surf|ripple|glitter|gull|tern|lighthouse|beacon|sparkle|poster-title|poster-frame|shadow|wind|scenery|background/.test(sig)) {
+      return 'scene';
+    }
+    return modelKey === 'gpt' ? 'frame' : 'scene';
+  }
+
+  function createPanel(config) {
+    const frame = document.getElementById('frame-' + config.key);
+    const box = document.getElementById('box-' + config.key);
+    const grid = document.getElementById('grid-' + config.key);
+    const curtain = document.getElementById('curtain-' + config.key);
+    const overlay = document.getElementById('overlay-' + config.key);
+    const statusEl = document.getElementById('status-' + config.key);
+
+    const cursors = {};
+    for (const b of BUCKETS) cursors[b.key] = createCursorNode(overlay, b);
+
+    const panel = {
+      ...config,
+      frame, box, grid, curtain, overlay, statusEl, cursors,
+      ready: false,
+      sameOrigin: false,
+      svg: null,
+      items: [],
+      bgItems: [],
+      byBucket: { wheel: [], frame: [], drive: [], pelican: [], scene: [] },
+      restored: false,
+      sunsetApplied: false,
+    };
+
+    function scanSvg() {
+      let doc = null;
+      try {
+        doc = frame.contentDocument;
+        if (!doc || !doc.querySelector('svg')) throw new Error('no svg');
+        panel.sameOrigin = true;
+      } catch (_) {
+        panel.sameOrigin = false;
+        panel.ready = true;
+        return;
+      }
+
+      const svg = doc.querySelector('svg');
+      panel.svg = svg;
+
+      // Sync overlay viewBox to actual box size
+      const rect = box.getBoundingClientRect();
+      const bw = Math.max(100, Math.round(box.clientWidth || rect.width || 1044));
+      const bh = Math.max(100, Math.round(box.clientHeight || rect.height || 510));
+      overlay.setAttribute('viewBox', `0 0 ${bw} ${bh}`);
+      panel.bw = bw;
+      panel.bh = bh;
+
+      const geomSelector = 'path, circle, ellipse, rect, line, polygon, polyline';
+      const nodes = Array.from(svg.querySelectorAll(geomSelector));
+
+      for (const el of nodes) {
+        if (el.closest('defs, clipPath, mask, marker, pattern')) continue;
+        if (typeof el.getTotalLength !== 'function') continue;
+
+        let len = 0;
+        try { len = el.getTotalLength(); } catch (_) { continue; }
+        if (!Number.isFinite(len) || len < 4) continue;
+
+        const cs = doc.defaultView.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const origOpacity = el.getAttribute('opacity');
+        const origFillOpacity = el.getAttribute('fill-opacity');
+        const origStroke = el.getAttribute('stroke');
+        const origStrokeWidth = el.getAttribute('stroke-width');
+        const origDashArray = el.getAttribute('stroke-dasharray');
+        const origDashOffset = el.getAttribute('stroke-dashoffset');
+
+        const isHugeBg = (el.tagName.toLowerCase() === 'rect' && len > 2600) ||
+          (el.id && /shadow|beam/i.test(el.id));
+
+        const record = {
+          el,
+          len,
+          hasStroke: cs.stroke && cs.stroke !== 'none',
+          hasFill: cs.fill && cs.fill !== 'none',
+          orig: {
+            opacity: origOpacity,
+            fillOpacity: origFillOpacity,
+            stroke: origStroke,
+            strokeWidth: origStrokeWidth,
+            dashArray: origDashArray,
+            dashOffset: origDashOffset,
+            styleOpacity: el.style.opacity,
+            styleFillOpacity: el.style.fillOpacity,
+            styleStroke: el.style.stroke,
+            styleStrokeWidth: el.style.strokeWidth,
+            styleDashArray: el.style.strokeDasharray,
+            styleDashOffset: el.style.strokeDashoffset,
+          }
+        };
+
+        if (isHugeBg) {
+          panel.bgItems.push(record);
+          continue;
+        }
+
+        const bucket = classifyElement(el, config.key);
+        record.bucket = bucket;
+        panel.items.push(record);
+        panel.byBucket[bucket].push(record);
+      }
+
+      // Also collect <use> wheel instances if wheel bucket is thin (e.g. codex/gemini/gpt wheels via <use>)
+      const uses = Array.from(svg.querySelectorAll('use')).filter(u => !u.closest('defs'));
+      for (const u of uses) {
+        const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').toLowerCase();
+        const bucket = /wheel|spoke|tyre/.test(href) ? 'wheel'
+          : /pedal|chain|sprocket/.test(href) ? 'drive'
+          : /frame|fork|steer|stay|tube|mudguard/.test(href) ? 'frame'
+          : 'scene';
+        let bbox = null;
+        try { bbox = u.getBBox(); } catch (_) {}
+        if (!bbox || bbox.width < 4 || bbox.height < 4) continue;
+        const rec = {
+          el: u,
+          isUse: true,
+          bbox,
+          len: 2 * (bbox.width + bbox.height),
+          bucket,
+          orig: { styleOpacity: u.style.opacity }
+        };
+        panel.items.push(rec);
+        panel.byBucket[bucket].push(rec);
+      }
+
+      // Balance any empty bucket by borrowing from largest bucket so all 5 cursors always draw real paths
+      for (const b of BUCKETS) {
+        if (panel.byBucket[b.key].length === 0) {
+          const donor = BUCKETS
+            .map(x => x.key)
+            .sort((a, c) => panel.byBucket[c].length - panel.byBucket[a].length)[0];
+          const arr = panel.byBucket[donor];
+          if (arr.length > 4) {
+            panel.byBucket[b.key] = arr.splice(Math.floor(arr.length * 0.72));
+          }
+        }
+      }
+
+      // Pre-compute cumulative length timeline per bucket
+      for (const b of BUCKETS) {
+        const list = panel.byBucket[b.key];
+        let total = 0;
+        for (const it of list) {
+          it.weight = Math.min(480, Math.max(24, it.len));
+          it.cumStart = total;
+          total += it.weight;
+          it.cumEnd = total;
+        }
+        panel.byBucket[b.key].totalWeight = Math.max(1, total);
+      }
+
+      panel.ready = true;
+    }
+
+    function restoreAll() {
+      if (!panel.sameOrigin || panel.restored) return;
+      for (const it of panel.items) {
+        it.el.style.opacity = it.orig.styleOpacity || '';
+        if (!it.isUse) {
+          it.el.style.fillOpacity = it.orig.styleFillOpacity || '';
+          it.el.style.stroke = it.orig.styleStroke || '';
+          it.el.style.strokeWidth = it.orig.styleStrokeWidth || '';
+          it.el.style.strokeDasharray = it.orig.styleDashArray || '';
+          it.el.style.strokeDashoffset = it.orig.styleDashOffset || '';
+        }
+      }
+      for (const it of panel.bgItems) {
+        it.el.style.opacity = it.orig.styleOpacity || '';
+      }
+      panel.restored = true;
+    }
+
+    function pointToOverlay(el, pt) {
+      try {
+        const ctm = el.getScreenCTM();
+        if (!ctm) return null;
+        const sx = pt.x * ctm.a + pt.y * ctm.c + ctm.e;
+        const sy = pt.x * ctm.b + pt.y * ctm.d + ctm.f;
+        const fw = Math.max(1, frame.clientWidth || panel.bw || 1044);
+        const fh = Math.max(1, frame.clientHeight || panel.bh || 510);
+        return {
+          x: (sx / fw) * (panel.bw || 1044),
+          y: (sy / fh) * (panel.bh || 510),
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function seekWork(rideSec) {
+      const t = Math.max(0, rideSec);
+      if (panel.sameOrigin) {
+        const w = frame.contentWindow;
+        try {
+          if (config.key === 'gpt') {
+            if (w.gptClock) w.gptClock.seek(t);
+            else if (w.rideClock) w.rideClock.seek(t);
+          } else if (config.key === 'gemini' && w.geminiClock) {
+            const wantSunset = t >= 4.5;
+            if (wantSunset !== panel.sunsetApplied) {
+              w.geminiClock.setTheme(wantSunset);
+              panel.sunsetApplied = wantSunset;
+            }
+            w.geminiClock.seek(t);
+          } else if (config.key === 'deepseek' && w.PelicanRide) {
+            w.PelicanRide.seekTime(t, { pause: true });
+          }
+          return;
+        } catch (_) {}
+      }
+      // Cross-origin fallback via postMessage
+      try {
+        frame.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'seek', time: t }, '*');
+        if (config.key === 'gemini') {
+          const wantSunset = t >= 4.5;
+          if (wantSunset !== panel.sunsetApplied) {
+            frame.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'theme', sunset: wantSunset }, '*');
+            panel.sunsetApplied = wantSunset;
+          }
+        }
+      } catch (_) {}
+    }
+
+    panel.renderAt = function(t) {
+      if (!panel.ready) return;
+
+      // Grid backdrop fades out as coloring completes
+      const gridAlpha = t < 11.5 ? 1 : (1 - smoothstep(11.5, 17.5, t));
+      grid.style.opacity = gridAlpha.toFixed(3);
+
+      // Update status badge
+      if (t < 7.0) statusEl.textContent = '描绘轮组与车架轮廓…';
+      else if (t < 13.5) statusEl.textContent = '勾勒传动、鹈鹕与细节…';
+      else if (t < 18.6) statusEl.textContent = '分层上色与海岸成景…';
+      else statusEl.textContent = (config.key === 'gemini' && t >= RIDE_START + 4.5)
+        ? '同步试骑中 · 日落模式'
+        : '同步试骑中 · 真实原版';
+
+      // Live synchronized riding phase (19.0s -> 28.0s)
+      if (t >= RIDE_START - 0.01) {
+        restoreAll();
+        curtain.style.opacity = '0';
+        for (const b of BUCKETS) cursors[b.key].setAttribute('opacity', '0');
+        seekWork(Math.max(0, t - RIDE_START));
+        return;
+      }
+
+      // Reset to t=0 pose during drafting phase
+      if (panel.sunsetApplied && config.key === 'gemini') {
+        panel.sunsetApplied = false;
+        try {
+          if (panel.sameOrigin && frame.contentWindow.geminiClock) frame.contentWindow.geminiClock.setTheme(false);
+          else frame.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'theme', sunset: false }, '*');
+        } catch (_) {}
+      }
+      if (panel.restored) {
+        seekWork(0);
+      }
+
+      // Fallback mode if opened directly over file:// without local HTTP server
+      if (!panel.sameOrigin) {
+        const reveal = smoothstep(0.2, 17.5, t);
+        curtain.style.opacity = (1 - reveal).toFixed(3);
+        const bw = 1044, bh = 510;
+        for (let i = 0; i < BUCKETS.length; i++) {
+          const b = BUCKETS[i];
+          const p = clamp((t - b.start) / (b.end - b.start), 0, 1);
+          const fadeOut = 1 - smoothstep(b.end + 0.6, Math.min(18.6, b.end + 2.2), t);
+          const active = t >= b.start && fadeOut > 0.01;
+          const cx = bw * (0.22 + 0.56 * ((p * 1.4 + i * 0.19) % 1));
+          const cy = bh * (0.26 + 0.48 * Math.sin(p * Math.PI * 2 + i * 1.3) * 0.5 + 0.24);
+          cursors[b.key].setAttribute('opacity', active ? fadeOut.toFixed(2) : '0');
+          cursors[b.key].setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
+        }
+        return;
+      }
+
+      panel.restored = false;
+      curtain.style.opacity = '0';
+
+      // Background layers fade in smoothly during coloring phase
+      const bgAlpha = smoothstep(11.8, 17.4, t);
+      for (const bg of panel.bgItems) {
+        bg.el.style.opacity = bgAlpha.toFixed(3);
+      }
+
+      // Per-bucket real SVG stroke tracing + cursor lock
+      for (const b of BUCKETS) {
+        const list = panel.byBucket[b.key];
+        const totalW = list.totalWeight || 1;
+        const drawP = clamp((t - b.start) / (b.end - b.start), 0, 1);
+        const fillP = smoothstep(b.fillStart, b.fillEnd, t);
+        const progressW = drawP * totalW;
+
+        let tipPos = null;
+
+        for (const it of list) {
+          if (progressW <= it.cumStart) {
+            it.el.style.opacity = '0';
+            continue;
+          }
+          const localP = clamp((progressW - it.cumStart) / it.weight, 0, 1);
+          it.el.style.opacity = it.isUse ? smoothstep(0, 1, localP).toFixed(3) : '1';
+
+          if (it.isUse) {
+            if (localP > 0 && localP < 1 && !tipPos) {
+              const bb = it.bbox;
+              const ang = localP * Math.PI * 2;
+              const rx = bb.width * 0.45, ry = bb.height * 0.45;
+              const pt = { x: bb.x + bb.width / 2 + rx * Math.cos(ang), y: bb.y + bb.height / 2 + ry * Math.sin(ang) };
+              tipPos = pointToOverlay(it.el, pt);
+            }
+            continue;
+          }
+
+          if (localP < 1) {
+            it.el.style.strokeDasharray = `${it.len.toFixed(1)} ${it.len.toFixed(1)}`;
+            it.el.style.strokeDashoffset = `${(it.len * (1 - localP)).toFixed(1)}`;
+            if (!it.hasStroke) {
+              it.el.style.stroke = b.color;
+              it.el.style.strokeWidth = '2.4';
+            }
+            it.el.style.fillOpacity = '0';
+            if (!tipPos) {
+              try {
+                const pt = it.el.getPointAtLength(it.len * localP);
+                tipPos = pointToOverlay(it.el, pt);
+              } catch (_) {}
+            }
+          } else {
+            // Stroke finished: smoothly restore original stroke & bloom fill
+            if (fillP >= 0.99) {
+              it.el.style.strokeDasharray = it.orig.styleDashArray || '';
+              it.el.style.strokeDashoffset = it.orig.styleDashOffset || '';
+              it.el.style.stroke = it.orig.styleStroke || '';
+              it.el.style.strokeWidth = it.orig.styleStrokeWidth || '';
+              it.el.style.fillOpacity = it.orig.styleFillOpacity || '';
+            } else {
+              it.el.style.strokeDasharray = `${it.len.toFixed(1)} ${it.len.toFixed(1)}`;
+              it.el.style.strokeDashoffset = '0';
+              if (!it.hasStroke) {
+                it.el.style.stroke = b.color;
+                it.el.style.strokeWidth = (2.4 * (1 - fillP)).toFixed(2);
+              }
+              it.el.style.fillOpacity = fillP.toFixed(3);
+            }
+          }
+        }
+
+        // Cursor placement: locked to active drawing point; glides gently off-edge after finishing
+        const cEl = cursors[b.key];
+        if (t < b.start) {
+          cEl.setAttribute('opacity', '0');
+        } else if (tipPos) {
+          const enterA = smoothstep(b.start, b.start + 0.35, t);
+          cEl.setAttribute('opacity', enterA.toFixed(3));
+          cEl.setAttribute('transform', `translate(${tipPos.x.toFixed(1)} ${tipPos.y.toFixed(1)})`);
+          b._lastPos = tipPos;
+        } else {
+          const exitP = smoothstep(b.end, Math.min(18.5, b.end + 1.6), t);
+          const alpha = 1 - exitP;
+          if (alpha <= 0.01 || !b._lastPos) {
+            cEl.setAttribute('opacity', '0');
+          } else {
+            const tx = b._lastPos.x + exitP * 90;
+            const ty = b._lastPos.y - exitP * 40;
+            cEl.setAttribute('opacity', alpha.toFixed(3));
+            cEl.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)})`);
+          }
+        }
+      }
+    };
+
+    frame.addEventListener('load', () => {
+      // Allow iframe initial script to finish building spokes/ribbons
+      setTimeout(() => {
+        scanSvg();
+        panel.renderAt(currentTime);
+      }, 60);
+    });
+
+    const srcMap = {
+      gpt: query.get('gpt') === 'codex' ? './works/codex.html?embed=1&still&t=0' : './works/gpt.html?embed=1&still&t=0',
+      gemini: './works/gemini.html?embed=1&still&t=0',
+      deepseek: './works/deepseek.html?embed=1&still&t=0',
+    };
+    frame.src = srcMap[config.key];
+    return panel;
+  }
+
+  const panels = [
+    createPanel({ key: 'gpt' }),
+    createPanel({ key: 'gemini' }),
+    createPanel({ key: 'deepseek' }),
+  ];
+
+  const phaseLabel = document.getElementById('phaseLabel');
+  const clockReadout = document.getElementById('clockReadout');
+  const progressFill = document.getElementById('progressFill');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnReplay = document.getElementById('btnReplay');
+  const scrubber = document.getElementById('scrubber');
+  const barTime = document.getElementById('barTime');
+
+  let currentTime = Number(query.get('t')) || 0;
+  let playing = !RENDER_MODE && !query.has('still');
+  let rafId = 0;
+  let lastTs = null;
+
+  function phaseName(t) {
+    if (t < 4.5) return '01 轮廓与轮组';
+    if (t < 9.5) return '02 车架与传动';
+    if (t < 14.5) return '03 鹈鹕与细节';
+    if (t < 19.0) return '04 分层上色成型';
+    return '05 三版同步试骑';
+  }
+
+  function renderAll(t) {
+    currentTime = clamp(Number(t) || 0, 0, DURATION);
+    phaseLabel.textContent = phaseName(currentTime);
+    const secStr = currentTime.toFixed(1).padStart(4, '0');
+    clockReadout.textContent = `${secStr}s / ${DURATION.toFixed(1)}s`;
+    barTime.textContent = `${secStr} / ${DURATION.toFixed(1)}s`;
+    progressFill.style.width = `${((currentTime / DURATION) * 100).toFixed(2)}%`;
+    scrubber.value = currentTime.toFixed(2);
+    for (const p of panels) p.renderAt(currentTime);
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min(0.06, (ts - lastTs) / 1000);
+    lastTs = ts;
+    let next = currentTime + dt;
+    if (next >= DURATION) next = 0;
+    renderAll(next);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    if (playing) return;
+    playing = true;
+    lastTs = null;
+    btnPlay.textContent = '暂停';
+    rafId = requestAnimationFrame(tick);
+  }
+  function pause() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    lastTs = null;
+    btnPlay.textContent = '播放';
+  }
+  function replay() {
+    pause();
+    renderAll(0);
+    play();
+  }
+
+  btnPlay.addEventListener('click', () => (playing ? pause() : play()));
+  btnReplay.addEventListener('click', replay);
+  scrubber.addEventListener('input', () => {
+    pause();
+    renderAll(Number(scrubber.value));
+  });
+
+  window.replayClock = {
+    duration: DURATION,
+    fps: FPS,
+    rideStart: RIDE_START,
+    isReady: () => panels.every(p => p.ready),
+    seek: (t) => { pause(); renderAll(t); },
+    play,
+    pause,
+    replay,
+    get time() { return currentTime; },
+  };
+
+  renderAll(currentTime);
+  if (playing) rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
