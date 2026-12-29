@@ -172,6 +172,72 @@
     border: 0;
     display: block;
   }
+  .card-ctrl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    padding: 7px 10px;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+  }
+  .ctrl-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .ctrl-btn {
+    appearance: none;
+    flex: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text);
+    font: 600 11.5px/1.2 inherit;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .ctrl-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .ctrl-btn:active { transform: scale(0.96); }
+  .ctrl-btn.is-active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+  .speed-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  .speed-ctl input[type="range"] {
+    width: 64px;
+    height: 4px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .card[data-key="gpt"] .speed-ctl input[type="range"] { accent-color: var(--gpt); }
+  .card[data-key="gemini"] .speed-ctl input[type="range"] { accent-color: var(--gemini); }
+  .card[data-key="deepseek"] .speed-ctl input[type="range"] { accent-color: var(--deepseek); }
+  .speed-val {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 28px;
+    text-align: right;
+  }
   .card-foot {
     display: flex;
     flex-wrap: wrap;
@@ -377,6 +443,17 @@
       <div class="stage-wrap">
         <iframe id="frame-gpt" src="./works/gpt.html?embed=1" title="GPT-6.3-Astra Ultra" loading="eager"></iframe>
       </div>
+      <div class="card-ctrl" aria-label="GPT-6.3-Astra 交互控制">
+        <div class="ctrl-btns">
+          <button id="btnGptToggle" class="ctrl-btn" type="button">⏸ 暂停</button>
+          <button id="btnGptReplay" class="ctrl-btn" type="button" title="从头重播">↺ 重播</button>
+        </div>
+        <label class="speed-ctl">
+          <span>骑行速度</span>
+          <input id="gptSpeed" type="range" min="0.5" max="2" step="0.25" value="1">
+          <span id="gptSpeedVal" class="speed-val">1.0x</span>
+        </label>
+      </div>
       <footer class="card-foot">
         <select id="gptVariant" class="variant-select" aria-label="切换 GPT 版本">
           <option value="gpt" selected>桌面原版（红车）</option>
@@ -402,11 +479,20 @@
       <div class="stage-wrap">
         <iframe id="frame-gemini" src="./works/gemini.html?embed=1" title="Gemini 4 Neon Extra High" loading="eager"></iframe>
       </div>
-      <footer class="card-foot">
-        <div class="card-actions">
-          <button id="btnGeminiSunset" class="btn btn-sm" type="button">🌅 日落</button>
-          <button id="btnGeminiBell" class="btn btn-sm" type="button" title="按车铃">🔔</button>
+      <div class="card-ctrl" aria-label="Gemini 4 Neon 交互控制">
+        <div class="ctrl-btns">
+          <button id="btnGeminiToggle" class="ctrl-btn" type="button">⏸ 暂停</button>
+          <button id="btnGeminiBell" class="ctrl-btn" type="button">🔔 按车铃</button>
+          <button id="btnGeminiSunset" class="ctrl-btn" type="button">🌅 日落模式</button>
         </div>
+        <label class="speed-ctl">
+          <span>骑行速度</span>
+          <input id="geminiSpeed" type="range" min="0.25" max="2.2" step="0.05" value="1">
+          <span id="geminiSpeedVal" class="speed-val">1.0x</span>
+        </label>
+      </div>
+      <footer class="card-foot">
+        <span style="font-size:12px;color:var(--muted)">点击画面也可按铃 · 支持日落灯效</span>
         <div class="card-actions">
           <button class="btn btn-sm" type="button" data-fullscreen="card-gemini">全屏</button>
           <a class="btn btn-sm" href="./works/gemini.html" target="_blank" rel="noopener">独立页</a>
@@ -426,6 +512,19 @@
       </header>
       <div class="stage-wrap">
         <iframe id="frame-deepseek" src="./works/deepseek.html?embed=1" title="DeepSeek-V4.1-Flash High" loading="eager"></iframe>
+      </div>
+      <div class="card-ctrl" aria-label="DeepSeek-V4.1-Flash 交互控制">
+        <div class="ctrl-btns">
+          <button id="btnDsToggle" class="ctrl-btn" type="button">⏸ 暂停</button>
+          <button id="btnDsPrev" class="ctrl-btn" type="button" title="上一帧">‹ 帧</button>
+          <button id="btnDsNext" class="ctrl-btn" type="button" title="下一帧">帧 ›</button>
+          <button id="btnDsLoop" class="ctrl-btn is-active" type="button">循环 开</button>
+        </div>
+        <label class="speed-ctl">
+          <span>速度</span>
+          <input id="dsSpeed" type="range" min="0.25" max="2" step="0.25" value="1">
+          <span id="dsSpeedVal" class="speed-val">1.0x</span>
+        </label>
       </div>
       <footer class="card-foot">
         <span style="font-size:12px;color:var(--muted)">Pelican Express · 8s 循环</span>
@@ -501,46 +600,138 @@
 
   let allPlaying = true;
   let geminiSunset = false;
+  const cardState = {
+    gpt: { playing: true, speed: 1.0 },
+    gemini: { playing: true, speed: 1.0 },
+    deepseek: { playing: true, speed: 1.0, loop: true },
+  };
   const btnSyncToggle = document.getElementById('btnSyncToggle');
   const btnSyncReplay = document.getElementById('btnSyncReplay');
+  const btnGptToggle = document.getElementById('btnGptToggle');
+  const btnGptReplay = document.getElementById('btnGptReplay');
+  const gptSpeed = document.getElementById('gptSpeed');
+  const gptSpeedVal = document.getElementById('gptSpeedVal');
+  const btnGeminiToggle = document.getElementById('btnGeminiToggle');
+  const btnGeminiBell = document.getElementById('btnGeminiBell');
+  const btnGeminiSunset = document.getElementById('btnGeminiSunset');
+  const geminiSpeed = document.getElementById('geminiSpeed');
+  const geminiSpeedVal = document.getElementById('geminiSpeedVal');
+  const btnDsToggle = document.getElementById('btnDsToggle');
+  const btnDsPrev = document.getElementById('btnDsPrev');
+  const btnDsNext = document.getElementById('btnDsNext');
+  const btnDsLoop = document.getElementById('btnDsLoop');
+  const dsSpeed = document.getElementById('dsSpeed');
+  const dsSpeedVal = document.getElementById('dsSpeedVal');
+
+  function sendOne(key, payload) {
+    try { frames[key].contentWindow.postMessage({ type: 'duel-ctrl', ...payload }, '*'); } catch (_) {}
+  }
 
   function sendAll(payload) {
-    Object.values(frames).forEach((fr) => {
-      try { fr.contentWindow.postMessage({ type: 'duel-ctrl', ...payload }, '*'); } catch (_) {}
-    });
+    Object.keys(frames).forEach((k) => sendOne(k, payload));
+  }
+
+  function syncToggleLabels() {
+    btnGptToggle.textContent = cardState.gpt.playing ? '⏸ 暂停' : '▶ 继续';
+    btnGeminiToggle.textContent = cardState.gemini.playing ? '⏸ 暂停' : '▶ 继续';
+    btnDsToggle.textContent = cardState.deepseek.playing ? '⏸ 暂停' : '▶ 继续';
+    allPlaying = cardState.gpt.playing || cardState.gemini.playing || cardState.deepseek.playing;
+    btnSyncToggle.textContent = allPlaying ? '⏸ 统一暂停' : '▶ 统一播放';
   }
 
   btnSyncToggle.addEventListener('click', () => {
-    allPlaying = !allPlaying;
-    sendAll({ cmd: allPlaying ? 'play' : 'pause' });
-    btnSyncToggle.textContent = allPlaying ? '⏸ 统一暂停' : '▶ 统一播放';
+    const next = !allPlaying;
+    cardState.gpt.playing = next;
+    cardState.gemini.playing = next;
+    cardState.deepseek.playing = next;
+    sendAll({ cmd: next ? 'play' : 'pause' });
+    syncToggleLabels();
   });
 
   btnSyncReplay.addEventListener('click', () => {
-    allPlaying = true;
+    cardState.gpt.playing = true;
+    cardState.gemini.playing = true;
+    cardState.deepseek.playing = true;
     sendAll({ cmd: 'replay', autoplay: true });
-    btnSyncToggle.textContent = '⏸ 统一暂停';
+    syncToggleLabels();
+  });
+
+  // GPT individual controls
+  btnGptToggle.addEventListener('click', () => {
+    cardState.gpt.playing = !cardState.gpt.playing;
+    sendOne('gpt', { cmd: cardState.gpt.playing ? 'play' : 'pause' });
+    syncToggleLabels();
+  });
+  btnGptReplay.addEventListener('click', () => {
+    cardState.gpt.playing = true;
+    sendOne('gpt', { cmd: 'replay', autoplay: true });
+    syncToggleLabels();
+  });
+  gptSpeed.addEventListener('input', () => {
+    cardState.gpt.speed = parseFloat(gptSpeed.value);
+    gptSpeedVal.textContent = `${cardState.gpt.speed.toFixed(1)}x`;
+    sendOne('gpt', { cmd: 'speed', speed: cardState.gpt.speed });
   });
 
   const gptVariant = document.getElementById('gptVariant');
   const openGpt = document.getElementById('open-gpt');
   gptVariant.addEventListener('change', () => {
     const v = gptVariant.value === 'codex' ? 'codex' : 'gpt';
-    frames.gpt.src = `./works/${v}.html?embed=1`;
+    frames.gpt.src = `./works/${v}.html?embed=1&speed=${cardState.gpt.speed}`;
     openGpt.href = `./works/${v}.html`;
     frames.gpt.addEventListener('load', () => {
-      try { frames.gpt.contentWindow.postMessage({ type: 'duel-ctrl', cmd: allPlaying ? 'play' : 'pause' }, '*'); } catch (_) {}
+      sendOne('gpt', { cmd: 'speed', speed: cardState.gpt.speed });
+      sendOne('gpt', { cmd: cardState.gpt.playing ? 'play' : 'pause' });
     }, { once: true });
   });
 
-  const btnGeminiSunset = document.getElementById('btnGeminiSunset');
+  // Gemini individual controls (暂停 / 按车铃 / 日落模式 / 骑行速度)
+  btnGeminiToggle.addEventListener('click', () => {
+    cardState.gemini.playing = !cardState.gemini.playing;
+    sendOne('gemini', { cmd: cardState.gemini.playing ? 'play' : 'pause' });
+    syncToggleLabels();
+  });
+  btnGeminiBell.addEventListener('click', () => {
+    sendOne('gemini', { cmd: 'bell' });
+  });
   btnGeminiSunset.addEventListener('click', () => {
     geminiSunset = !geminiSunset;
-    btnGeminiSunset.textContent = geminiSunset ? '☀️ 晴昼' : '🌅 日落';
-    try { frames.gemini.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'theme', sunset: geminiSunset }, '*'); } catch (_) {}
+    btnGeminiSunset.textContent = geminiSunset ? '☀️ 晴昼模式' : '🌅 日落模式';
+    btnGeminiSunset.classList.toggle('is-active', geminiSunset);
+    sendOne('gemini', { cmd: 'theme', sunset: geminiSunset });
   });
-  document.getElementById('btnGeminiBell').addEventListener('click', () => {
-    try { frames.gemini.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'bell' }, '*'); } catch (_) {}
+  geminiSpeed.addEventListener('input', () => {
+    cardState.gemini.speed = parseFloat(geminiSpeed.value);
+    geminiSpeedVal.textContent = `${cardState.gemini.speed.toFixed(1)}x`;
+    sendOne('gemini', { cmd: 'speed', speed: cardState.gemini.speed });
+  });
+
+  // DeepSeek individual controls (暂停 / 逐帧 / 循环 / 速度)
+  btnDsToggle.addEventListener('click', () => {
+    cardState.deepseek.playing = !cardState.deepseek.playing;
+    sendOne('deepseek', { cmd: cardState.deepseek.playing ? 'play' : 'pause' });
+    syncToggleLabels();
+  });
+  btnDsPrev.addEventListener('click', () => {
+    cardState.deepseek.playing = false;
+    sendOne('deepseek', { cmd: 'step', delta: -1 });
+    syncToggleLabels();
+  });
+  btnDsNext.addEventListener('click', () => {
+    cardState.deepseek.playing = false;
+    sendOne('deepseek', { cmd: 'step', delta: 1 });
+    syncToggleLabels();
+  });
+  btnDsLoop.addEventListener('click', () => {
+    cardState.deepseek.loop = !cardState.deepseek.loop;
+    btnDsLoop.textContent = cardState.deepseek.loop ? '循环 开' : '循环 关';
+    btnDsLoop.classList.toggle('is-active', cardState.deepseek.loop);
+    sendOne('deepseek', { cmd: 'loop', loop: cardState.deepseek.loop });
+  });
+  dsSpeed.addEventListener('input', () => {
+    cardState.deepseek.speed = parseFloat(dsSpeed.value);
+    dsSpeedVal.textContent = `${cardState.deepseek.speed.toFixed(1)}x`;
+    sendOne('deepseek', { cmd: 'speed', speed: cardState.deepseek.speed });
   });
 
   document.querySelectorAll('[data-fullscreen]').forEach((btn) => {
@@ -559,9 +750,9 @@
 
   function openZoom(key) {
     const info = MODEL_CONFIG[key];
-    let src = `./works/${key}.html`;
-    if (key === 'gpt' && gptVariant.value === 'codex') src = './works/codex.html';
-    if (key === 'gemini' && geminiSunset) src = './works/gemini.html#sunset';
+    let src = `./works/${key}.html?speed=${cardState[key].speed}`;
+    if (key === 'gpt' && gptVariant.value === 'codex') src = `./works/codex.html?speed=${cardState.gpt.speed}`;
+    if (key === 'gemini' && geminiSunset) src += '&theme=sunset';
     modalTitle.textContent = `${info.name} · ${info.tier}`;
     modalOpenRaw.href = src;
     modalFrame.src = src;

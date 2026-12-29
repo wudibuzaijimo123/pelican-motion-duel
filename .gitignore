@@ -4,8 +4,8 @@
 /previews/
 /media/
 /originals/
-codex.html
-publish.ps1
+/codex.html
+/publish.ps1
 双击推送上线.bat
 __pycache__/
 *.pyc

@@ -522,10 +522,13 @@ if(!query.has('embed')){
     if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)toggle()}
   });
 }
-$('rate').onclick=()=>{
-  rate=rate===1?1.5:rate===1.5?2:rate===2?.5:1;
+function setRate(r){
+  rate=Math.max(.25,Math.min(3,Number(r)||1));
   $('rate').textContent=rate+'×';
   $('rate').setAttribute('aria-label','播放速度 '+rate+' 倍');
+}
+$('rate').onclick=()=>{
+  setRate(rate===1?1.5:rate===1.5?2:rate===2?.5:1);
   wake();
 };
 window.gptClock={
@@ -533,6 +536,7 @@ window.gptClock={
   pause:()=>setPlaying(false),
   replay,
   seek,
+  setRate,
   getState:()=>({playing,time:seconds,rate})
 };
 window.addEventListener('message',e=>{
@@ -541,7 +545,9 @@ window.addEventListener('message',e=>{
   else if(msg.cmd==='pause')setPlaying(false);
   else if(msg.cmd==='replay')replay(msg.autoplay!==false);
   else if(msg.cmd==='seek')seek(msg.time);
+  else if(msg.cmd==='speed')setRate(msg.speed);
 });
+if(query.has('speed'))setRate(query.get('speed'));
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('resize',()=>{landscape();drawScene(seconds)});
 scarf();landscape();drawScene(seconds);sync();

@@ -1372,11 +1372,15 @@
         requestAnimationFrame(tick);
       }
 
+      function setSpeed(next) {
+        const v = Math.max(0.25, Math.min(2.2, Number(next) || 1));
+        speed = v;
+        speedSlider.value = String(v);
+        speedReadout.textContent = `${v.toFixed(1)}x`;
+      }
+
       btnToggle.addEventListener('click', () => setPlaying(!playing));
-      speedSlider.addEventListener('input', (e) => {
-        speed = parseFloat(e.target.value);
-        speedReadout.textContent = `${speed.toFixed(1)}x`;
-      });
+      speedSlider.addEventListener('input', (e) => setSpeed(e.target.value));
       btnBell.addEventListener('click', triggerBell);
       svgScene.addEventListener('click', triggerBell);
       btnTheme.addEventListener('click', () => applySkyTheme(!isSunset));
@@ -1387,6 +1391,7 @@
         replay,
         seek: (s) => { setPlaying(false); seek(s); },
         setTheme: applySkyTheme,
+        setSpeed,
         ringBell: triggerBell,
         getState: () => ({ playing, elapsed, speed, isSunset }),
       };
@@ -1400,8 +1405,10 @@
         else if (msg.cmd === 'seek') { setPlaying(false); seek(msg.time); }
         else if (msg.cmd === 'theme') applySkyTheme(msg.sunset === 'toggle' ? !isSunset : Boolean(msg.sunset));
         else if (msg.cmd === 'bell') triggerBell();
+        else if (msg.cmd === 'speed') setSpeed(msg.speed);
       });
 
+      if (query.has('speed')) setSpeed(query.get('speed'));
       if (query.has('t')) seek(+query.get('t'));
       else renderFrame();
       syncPlayUi();

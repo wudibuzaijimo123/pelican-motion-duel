@@ -1675,8 +1675,12 @@
     else if (msg.cmd === 'pause') pause();
     else if (msg.cmd === 'replay') replay({ autoplay: msg.autoplay !== false });
     else if (msg.cmd === 'seek') seekTime(msg.time, { pause: true });
+    else if (msg.cmd === 'speed') setRate(msg.speed);
+    else if (msg.cmd === 'step') stepFrame(msg.delta || 1);
+    else if (msg.cmd === 'loop') setLoop(msg.loop === 'toggle' ? !state.loop : Boolean(msg.loop));
   });
 
+  if (query.has('speed')) setRate(Number(query.get('speed')));
   state.time = query.has('t') ? mod(Number(query.get('t')) || 0, DURATION) : 0;
   updateScene(state.time);
   syncUI();
