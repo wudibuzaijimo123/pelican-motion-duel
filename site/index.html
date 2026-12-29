@@ -3,21 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1722">
-<title>鹈鹕骑自行车 · 三模型 2D SVG 动画同屏对比</title>
+<meta name="theme-color" content="#ffffff">
+<title>鹈鹕骑自行车测试 · 三模型同屏对比</title>
 <style>
   :root {
-    --bg: #08131d;
-    --surface: #0f1f2d;
-    --surface-2: #14283a;
-    --border: rgba(255, 243, 224, 0.14);
-    --border-strong: rgba(255, 243, 224, 0.24);
-    --text: #f8f4ec;
-    --muted: #9eb3c4;
-    --gpt: #ff6243;
-    --gemini: #4da3ff;
-    --deepseek: #2dd4bf;
-    --radius: 18px;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --soft: #f8fafc;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #0f172a;
+    --muted: #64748b;
+    --gpt: #ea580c;
+    --gemini: #2563eb;
+    --deepseek: #0d9488;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -25,88 +24,52 @@
     margin: 0;
     min-height: 100vh;
     color: var(--text);
+    background: var(--bg);
     font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(1200px 620px at 12% -8%, rgba(255, 98, 67, 0.12), transparent 60%),
-      radial-gradient(1000px 620px at 50% -10%, rgba(77, 163, 255, 0.13), transparent 60%),
-      radial-gradient(1100px 680px at 90% 4%, rgba(45, 212, 191, 0.12), transparent 60%),
-      linear-gradient(180deg, #08131d 0%, #071019 100%);
     -webkit-font-smoothing: antialiased;
   }
-
   .wrap {
-    width: min(1560px, 100%);
+    width: min(1600px, 100%);
     margin: 0 auto;
-    padding: 18px clamp(12px, 2.2vw, 28px) 48px;
+    padding: 16px clamp(12px, 2vw, 24px) 40px;
   }
 
-  /* Compact Hero + Sticky Unified Toolbar (Above the fold keeps artworks prominent) */
-  .hero {
+  /* Ultra-compact single header bar so all 3 animations dominate the first screen */
+  .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 20px;
+    gap: 10px 16px;
     padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
   }
-  .hero-left {
+  .title-col {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
-  }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #f4d6a8;
-  }
-  .eyebrow-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--gpt), var(--gemini));
   }
   h1 {
     margin: 0;
-    font-size: clamp(20px, 2.2vw, 28px);
+    font-size: clamp(18px, 1.9vw, 22px);
     font-weight: 800;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
-  .prompt-chip {
+  .prompt-line {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted);
-    line-height: 1.45;
+    line-height: 1.4;
   }
-  .prompt-chip strong {
-    color: #ffe3b8;
+  .prompt-line strong {
+    color: var(--text);
     font-weight: 600;
   }
 
-  .toolbar {
-    position: sticky;
-    top: 10px;
-    z-index: 30;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    border-radius: 16px;
-    background: rgba(13, 27, 40, 0.88);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.8);
-  }
-  .toolbar-group {
+  .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -114,48 +77,33 @@
   }
   .btn {
     appearance: none;
+    flex: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 8px 14px;
+    gap: 5px;
+    padding: 7px 13px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.07);
+    background: #ffffff;
     color: var(--text);
-    font: 700 13px/1 inherit;
+    font: 600 12.5px/1 inherit;
     cursor: pointer;
     text-decoration: none;
-    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
   }
-  .btn:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 243, 224, 0.36);
-  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
   .btn:active { transform: scale(0.97); }
   .btn-primary {
-    background: linear-gradient(135deg, #f97316, #ef4444);
-    border-color: rgba(255, 196, 156, 0.4);
-    color: #fffaf2;
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
   }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #fb8332, #f25555);
-  }
-  .btn-sm {
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .status-pill {
-    font-size: 12px;
-    color: var(--muted);
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-  }
+  .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-  /* 3-Model Equal-Weight Grid */
+  /* 3 Equal-Weight Side-by-Side Panels */
   .duel-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -165,11 +113,11 @@
   .card {
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius);
+    border-radius: 16px;
     background: var(--surface);
     border: 1px solid var(--border);
     overflow: hidden;
-    box-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.78);
+    box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12);
     min-width: 0;
   }
   .card-head {
@@ -177,53 +125,45 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 12px 14px;
-    background: rgba(8, 17, 26, 0.72);
+    padding: 10px 12px;
+    background: #ffffff;
     border-bottom: 1px solid var(--border);
   }
   .model-id {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
     flex-wrap: wrap;
   }
-  .accent-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: none;
-  }
-  .card[data-key="gpt"] .accent-dot { background: var(--gpt); box-shadow: 0 0 0 4px rgba(255, 98, 67, 0.18); }
-  .card[data-key="gemini"] .accent-dot { background: var(--gemini); box-shadow: 0 0 0 4px rgba(77, 163, 255, 0.18); }
-  .card[data-key="deepseek"] .accent-dot { background: var(--deepseek); box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.18); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .card[data-key="gpt"] .dot { background: var(--gpt); }
+  .card[data-key="gemini"] .dot { background: var(--gemini); }
+  .card[data-key="deepseek"] .dot { background: var(--deepseek); }
 
   .model-title {
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 800;
-    letter-spacing: 0.01em;
-    color: #fffaf0;
-  }
-  .tier-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    border: 1px solid transparent;
+    color: var(--text);
     white-space: nowrap;
   }
-  .card[data-key="gpt"] .tier-badge { background: rgba(255, 98, 67, 0.16); border-color: rgba(255, 98, 67, 0.45); color: #ffd4cb; }
-  .card[data-key="gemini"] .tier-badge { background: rgba(77, 163, 255, 0.16); border-color: rgba(77, 163, 255, 0.45); color: #cfe6ff; }
-  .card[data-key="deepseek"] .tier-badge { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.45); color: #c8fff6; }
+  .tier {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .card[data-key="gpt"] .tier { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+  .card[data-key="gemini"] .tier { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .card[data-key="deepseek"] .tier { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
 
   .stage-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 10;
-    background: #0b1c28;
+    background: #f1f5f9;
     overflow: hidden;
   }
   .stage-wrap iframe {
@@ -231,24 +171,17 @@
     height: 100%;
     border: 0;
     display: block;
-    background: transparent;
   }
   .card-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    background: rgba(10, 22, 33, 0.6);
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--soft);
     border-top: 1px solid var(--border);
-  }
-  .work-sub {
-    font-size: 12px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-top: auto;
   }
   .card-actions {
     display: flex;
@@ -258,97 +191,88 @@
   }
   .variant-select {
     appearance: none;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.06);
+    background: #ffffff;
     color: var(--text);
-    font: 600 11.5px/1.2 inherit;
+    font: 600 11.5px/1.1 inherit;
     cursor: pointer;
   }
-  .variant-select option {
-    background: #0f1f2d;
-    color: var(--text);
-  }
 
-  /* Process Replay Section */
+  /* Compact Visual Process Replay Section */
   .replay-section {
     margin-top: 28px;
-    padding: 20px;
-    border-radius: 22px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 22px 50px -28px rgba(0, 0, 0, 0.72);
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
   }
-  .section-head {
+  .replay-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 16px;
   }
-  .section-title {
+  .replay-title {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
-  .section-title h2 {
+  .replay-title h2 {
     margin: 0;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 800;
   }
-  .pill-tag {
-    padding: 4px 10px;
+  .tag {
+    white-space: nowrap;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 800;
-    background: rgba(249, 115, 22, 0.18);
-    border: 1px solid rgba(249, 115, 22, 0.45);
-    color: #ffd5b0;
-  }
-  .section-desc {
-    margin: 4px 0 0;
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #c2410c;
   }
   .mode-tabs {
     display: inline-flex;
-    padding: 4px;
+    padding: 3px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
+    background: #f1f5f9;
     border: 1px solid var(--border);
-    gap: 4px;
+    gap: 3px;
   }
   .tab-btn {
+    white-space: nowrap;
     border: 0;
     background: transparent;
     color: var(--muted);
-    padding: 7px 14px;
+    padding: 6px 12px;
     border-radius: 999px;
-    font: 700 12.5px/1 inherit;
+    font: 700 12px/1 inherit;
     cursor: pointer;
   }
   .tab-btn[aria-selected="true"] {
-    background: rgba(77, 163, 255, 0.22);
-    color: #eef7ff;
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
   }
-
-  .replay-body {
-    display: grid;
-    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
+  .replay-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
   .vertical-shell {
     position: relative;
-    width: 100%;
+    width: min(420px, 100%);
     aspect-ratio: 9 / 16;
-    border-radius: 20px;
+    border-radius: 18px;
     overflow: hidden;
-    background: #050c12;
-    border: 1.5px solid var(--border-strong);
-    box-shadow: 0 24px 56px -22px rgba(0, 0, 0, 0.85);
+    background: #0b1622;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 14px 36px -16px rgba(15, 23, 42, 0.24);
   }
   .vertical-shell video,
   .vertical-shell iframe {
@@ -357,7 +281,7 @@
     border: 0;
     display: block;
     object-fit: contain;
-    background: #050c12;
+    background: #0b1622;
   }
   .mp4-placeholder {
     position: absolute;
@@ -366,46 +290,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding: 24px;
+    gap: 10px;
+    padding: 20px;
     text-align: center;
-    color: var(--muted);
-    background: radial-gradient(circle at 50% 35%, rgba(77, 163, 255, 0.12), #061019 72%);
-  }
-  .mp4-placeholder h3 {
-    margin: 0;
-    font-size: 16px;
-    color: var(--text);
-  }
-  .mp4-placeholder p {
-    margin: 0;
+    color: #cbd5e1;
+    background: #0f172a;
     font-size: 13px;
-    line-height: 1.6;
   }
-  .replay-notes {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .note-card {
-    padding: 16px;
-    border-radius: 16px;
-    background: rgba(8, 18, 28, 0.65);
-    border: 1px solid var(--border);
-  }
-  .note-card h3 {
-    margin: 0 0 10px;
-    font-size: 15px;
-    color: #fff6e5;
-  }
-  .note-list {
-    margin: 0;
-    padding-left: 18px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.75;
-  }
-  .note-list strong { color: var(--text); }
 
   /* Zoom Modal */
   .modal {
@@ -415,130 +306,85 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: clamp(10px, 2vw, 26px);
-    background: rgba(3, 9, 14, 0.86);
-    backdrop-filter: blur(10px);
+    padding: clamp(10px, 2vw, 24px);
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
   }
   .modal.open { display: flex; }
   .modal-box {
-    width: min(1240px, 100%);
-    height: min(860px, 92vh);
+    width: min(1220px, 100%);
+    height: min(840px, 92vh);
     display: flex;
     flex-direction: column;
-    border-radius: 20px;
+    border-radius: 18px;
     overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.3);
   }
   .modal-head {
     flex: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    background: rgba(8, 17, 26, 0.9);
+    gap: 10px;
+    padding: 10px 14px;
+    background: #ffffff;
     border-bottom: 1px solid var(--border);
   }
-  .modal-title {
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .modal-frame {
-    flex: 1;
-    width: 100%;
-    border: 0;
-    display: block;
-    background: #08131d;
-  }
-
-  .site-foot {
-    margin-top: 26px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    font-size: 12px;
-    color: var(--muted);
-    padding: 0 4px;
-  }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .modal-frame { flex: 1; width: 100%; border: 0; display: block; background: #f8fafc; }
 
   [hidden] { display: none !important; }
 
   @media (max-width: 1120px) {
-    .duel-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .card[data-key="deepseek"] {
-      grid-column: 1 / -1;
-    }
+    .duel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card[data-key="deepseek"] { grid-column: 1 / -1; }
   }
-  @media (max-width: 780px) {
-    .duel-grid {
-      grid-template-columns: 1fr;
-    }
-    .card[data-key="deepseek"] {
-      grid-column: auto;
-    }
-    .replay-body {
-      grid-template-columns: 1fr;
-    }
-    .vertical-shell {
-      max-width: 390px;
-      margin: 0 auto;
-    }
-    .toolbar {
-      position: static;
-    }
+  @media (max-width: 760px) {
+    .wrap { padding: 12px 10px 32px; }
+    .duel-grid { grid-template-columns: 1fr; gap: 14px; }
+    .card[data-key="deepseek"] { grid-column: auto; }
+    .model-title { font-size: 13.5px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-left">
-      <div class="eyebrow"><span class="eyebrow-dot"></span><span>3-MODEL SVG MOTION DUEL · 2026</span></div>
-      <h1>鹈鹕骑自行车 · 三模型 2D SVG 动画同屏对比</h1>
-      <p class="prompt-chip">原始同题提示词：<strong>「创建一个HTML，内容是SVG，绘制一个鹈鹕骑自行车的2D动画。」</strong></p>
+  <header class="topbar">
+    <div class="title-col">
+      <h1>鹈鹕骑自行车测试 · 三模型同屏对比</h1>
+      <p class="prompt-line">同题提示词：<strong>创建一个HTML，内容是SVG，绘制一个鹈鹕骑自行车的2D动画。</strong>（鹈鹕骑自行车测试，这个应该没问题）</p>
     </div>
-  </header>
-
-  <nav class="toolbar" aria-label="全局同步控制">
-    <div class="toolbar-group">
+    <div class="actions">
       <button id="btnSyncToggle" class="btn btn-primary" type="button">⏸ 统一暂停</button>
       <button id="btnSyncReplay" class="btn" type="button">↺ 统一重播</button>
-      <a class="btn" href="#process-replay">🎬 查看多光标过程重演</a>
+      <a class="btn" href="#process-replay">🎬 过程重演</a>
     </div>
-    <div class="toolbar-group">
-      <span class="status-pill" id="syncStatus">三版同步运行中 · 各自独立隔离</span>
-    </div>
-  </nav>
+  </header>
 
   <main class="duel-grid" aria-label="三模型作品同屏对比">
     <!-- 1. GPT-6.3-Astra · Ultra -->
     <article class="card" data-key="gpt" id="card-gpt">
       <header class="card-head">
         <div class="model-id">
-          <span class="accent-dot"></span>
-          <span class="model-title" id="label-gpt-name">GPT-6.3-Astra</span>
-          <span class="tier-badge" id="label-gpt-tier">Ultra</span>
+          <span class="dot"></span>
+          <span class="model-title">GPT-6.3-Astra</span>
+          <span class="tier">Ultra</span>
         </div>
-        <button class="btn btn-sm" type="button" data-zoom="gpt">🔍 放大</button>
+        <button class="btn btn-sm" type="button" data-zoom="gpt">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-gpt" src="./works/gpt.html?embed=1" title="GPT-6.3-Astra Ultra 鹈鹕骑自行车动画" loading="eager"></iframe>
+        <iframe id="frame-gpt" src="./works/gpt.html?embed=1" title="GPT-6.3-Astra Ultra" loading="eager"></iframe>
       </div>
       <footer class="card-foot">
-        <span class="work-sub" id="sub-gpt">鹈鹕骑行记 · 海风一路相随</span>
+        <select id="gptVariant" class="variant-select" aria-label="切换 GPT 版本">
+          <option value="gpt" selected>桌面原版（红车）</option>
+          <option value="codex">协作版（绿车）</option>
+        </select>
         <div class="card-actions">
-          <select id="gptVariant" class="variant-select" aria-label="切换 GPT 作品版本">
-            <option value="gpt" selected>桌面原版（红车）</option>
-            <option value="codex">Orca 协作版（绿车）</option>
-          </select>
-          <button class="btn btn-sm" type="button" data-fullscreen="card-gpt">⛶ 全屏</button>
-          <a class="btn btn-sm" id="open-gpt" href="./works/gpt.html" target="_blank" rel="noopener">↗ 独立页</a>
+          <button class="btn btn-sm" type="button" data-fullscreen="card-gpt">全屏</button>
+          <a class="btn btn-sm" id="open-gpt" href="./works/gpt.html" target="_blank" rel="noopener">独立页</a>
         </div>
       </footer>
     </article>
@@ -547,119 +393,90 @@
     <article class="card" data-key="gemini" id="card-gemini">
       <header class="card-head">
         <div class="model-id">
-          <span class="accent-dot"></span>
-          <span class="model-title" id="label-gemini-name">Gemini 4 Neon</span>
-          <span class="tier-badge" id="label-gemini-tier">Extra High</span>
+          <span class="dot"></span>
+          <span class="model-title">Gemini 4 Neon</span>
+          <span class="tier">Extra High</span>
         </div>
-        <button class="btn btn-sm" type="button" data-zoom="gemini">🔍 放大</button>
+        <button class="btn btn-sm" type="button" data-zoom="gemini">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-gemini" src="./works/gemini.html?embed=1" title="Gemini 4 Neon Extra High 鹈鹕骑自行车动画" loading="eager"></iframe>
+        <iframe id="frame-gemini" src="./works/gemini.html?embed=1" title="Gemini 4 Neon Extra High" loading="eager"></iframe>
       </div>
       <footer class="card-foot">
-        <span class="work-sub">复古红车与鱼篮 · 日间/日落</span>
         <div class="card-actions">
           <button id="btnGeminiSunset" class="btn btn-sm" type="button">🌅 日落</button>
           <button id="btnGeminiBell" class="btn btn-sm" type="button" title="按车铃">🔔</button>
-          <button class="btn btn-sm" type="button" data-fullscreen="card-gemini">⛶ 全屏</button>
-          <a class="btn btn-sm" href="./works/gemini.html" target="_blank" rel="noopener">↗ 独立页</a>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-sm" type="button" data-fullscreen="card-gemini">全屏</button>
+          <a class="btn btn-sm" href="./works/gemini.html" target="_blank" rel="noopener">独立页</a>
         </div>
       </footer>
     </article>
 
-    <!-- 3. DeepSeek -->
+    <!-- 3. DeepSeek-V4.1-Flash (1214) · High -->
     <article class="card" data-key="deepseek" id="card-deepseek">
       <header class="card-head">
         <div class="model-id">
-          <span class="accent-dot"></span>
-          <span class="model-title" id="label-deepseek-name">DeepSeek-V4.1-Flash (1214)</span>
-          <span class="tier-badge" id="label-deepseek-tier">High</span>
+          <span class="dot"></span>
+          <span class="model-title">DeepSeek-V4.1-Flash (1214)</span>
+          <span class="tier">High</span>
         </div>
-        <button class="btn btn-sm" type="button" data-zoom="deepseek">🔍 放大</button>
+        <button class="btn btn-sm" type="button" data-zoom="deepseek">放大</button>
       </header>
       <div class="stage-wrap">
-        <iframe id="frame-deepseek" src="./works/deepseek.html?embed=1" title="DeepSeek 鹈鹕骑自行车动画" loading="eager"></iframe>
+        <iframe id="frame-deepseek" src="./works/deepseek.html?embed=1" title="DeepSeek-V4.1-Flash High" loading="eager"></iframe>
       </div>
       <footer class="card-foot">
-        <span class="work-sub">海风骑行 · Pelican Express</span>
+        <span style="font-size:12px;color:var(--muted)">Pelican Express · 8s 循环</span>
         <div class="card-actions">
-          <button class="btn btn-sm" type="button" data-fullscreen="card-deepseek">⛶ 全屏</button>
-          <a class="btn btn-sm" href="./works/deepseek.html" target="_blank" rel="noopener">↗ 独立页</a>
+          <button class="btn btn-sm" type="button" data-fullscreen="card-deepseek">全屏</button>
+          <a class="btn btn-sm" href="./works/deepseek.html" target="_blank" rel="noopener">独立页</a>
         </div>
       </footer>
     </article>
   </main>
 
-  <!-- Section 2: Multi-cursor Process Replay Video & Interactive Player -->
+  <!-- Section 2: Clean Centered Multi-Cursor Process Replay -->
   <section class="replay-section" id="process-replay" aria-label="多光标过程重演">
-    <div class="section-head">
-      <div>
-        <div class="section-title">
-          <h2>多光标协作「过程重演」竖屏短片</h2>
-          <span class="pill-tag">过程重演 · 1080×1920 · 无配乐</span>
-        </div>
-        <p class="section-desc">多枚不同颜色、清晰描边的指针沿三份真实 SVG 路径同步分工绘制（轮圈、车架、传动、鹈鹕、海岸），最终三版同屏同步试骑。</p>
+    <div class="replay-head">
+      <div class="replay-title">
+        <h2>多光标「过程重演」竖屏短片</h2>
+        <span class="tag">过程重演 · 1080×1920 · 无配乐</span>
       </div>
-      <div class="mode-tabs" role="tablist" aria-label="过程重演播放模式">
-        <button class="tab-btn" id="tabLive" role="tab" aria-selected="true" type="button">交互式实时重演</button>
-        <button class="tab-btn" id="tabMp4" role="tab" aria-selected="false" type="button">H.264 MP4 成片</button>
+      <div class="actions">
+        <div class="mode-tabs" role="tablist">
+          <button class="tab-btn" id="tabMp4" role="tab" aria-selected="true" type="button">MP4 成片</button>
+          <button class="tab-btn" id="tabLive" role="tab" aria-selected="false" type="button">实时重演</button>
+        </div>
+        <a class="btn btn-sm" id="btnDownloadMp4" href="./media/pelican-process-replay-3models.mp4" download>⬇ 下载 MP4</a>
+        <a class="btn btn-sm" href="./replay.html" target="_blank" rel="noopener">独立打开</a>
       </div>
     </div>
 
-    <div class="replay-body">
+    <div class="replay-center">
       <div class="vertical-shell">
-        <iframe id="replayLiveFrame" src="./replay.html" title="三模型多光标过程重演实时播放"></iframe>
-        <video id="replayVideo" controls playsinline preload="metadata" hidden>
+        <video id="replayVideo" controls playsinline preload="metadata">
           <source src="./media/pelican-process-replay-3models.mp4" type="video/mp4">
         </video>
+        <iframe id="replayLiveFrame" src="./replay.html" title="三模型多光标过程重演实时播放" hidden></iframe>
         <div id="mp4Missing" class="mp4-placeholder" hidden>
-          <h3>MP4 成片尚未生成</h3>
-          <p>当前环境尚未执行本地 FFmpeg 渲染。可先在「交互式实时重演」直接观看完整 28 秒多光标路径绘制，或在本地运行 <code>python tools/render_replay_video.py</code> 导出 1080×1920 30fps H.264 MP4。</p>
-          <button id="btnBackToLive" class="btn btn-primary btn-sm" type="button">切换到实时重演</button>
-        </div>
-      </div>
-
-      <div class="replay-notes">
-        <div class="note-card">
-          <h3>三版真实原作品署名与亮点</h3>
-          <ul class="note-list">
-            <li><strong>GPT-6.3-Astra · Ultra</strong>：戴红白骑行帽、系红围巾的白鹈鹕骑红色复古单车沿阳光海岸驰骋，附灯塔、帆船、波光与沙滩花草（可在卡片底部切换查看 Orca 协作版翡翠绿单车）。</li>
-            <li><strong>Gemini 4 Neon · Extra High</strong>：复古珊瑚红单车配藤编鱼篮与黄铜车铃，双骨 IK 脚蹼锁踏板，支持一键切换「日间 / 日落模式」（车灯与灯塔光束点亮）及清脆车铃声。</li>
-            <li><strong>DeepSeek-V4.1-Flash (1214) · High</strong>：黄昏海岸海报风「Pelican Express」，完整 8 秒 240 帧无缝循环，含跃鱼涟漪、飘动条纹围巾与 <code>window.PelicanRide</code> 逐帧时间轴接口。</li>
-          </ul>
-        </div>
-
-        <div class="note-card">
-          <h3>过程重演与部署说明</h3>
-          <ul class="note-list">
-            <li><strong>如实标注</strong>：短片明确标注「过程重演」，基于三份真实 SVG 矢量路径实时计算 <code>getPointAtLength</code> 笔迹与光标指尖贴合，不冒充实时录屏，无配乐，无社交平台 UI 边框。</li>
-            <li><strong>离线与子路径兼容</strong>：站点全部采用相对路径与零外部网络脚本，可直接部署到 GitHub Pages 根路径或仓库子路径（<code>/&lt;repo&gt;/</code>）。</li>
-            <li><strong>快捷操作</strong>：按 <kbd>Space</kbd> 统一播放/暂停，按 <kbd>R</kbd> 统一重播，点击任一卡片「放大」可打开原版完整交互控制条。</li>
-          </ul>
-        </div>
-
-        <div class="toolbar-group">
-          <a class="btn btn-sm" href="./replay.html" target="_blank" rel="noopener">↗ 新窗口全屏打开竖屏过程重演</a>
-          <a class="btn btn-sm" id="btnDownloadMp4" href="./media/pelican-process-replay-3models.mp4" download hidden>⬇ 下载 1080×1920 MP4</a>
+          <span>MP4 未加载，可切换到实时重演查看。</span>
+          <button id="btnBackToLive" class="btn btn-sm" type="button">切换到实时重演</button>
         </div>
       </div>
     </div>
   </section>
-
-  <footer class="site-foot">
-    <span>Pelican 3-Model SVG Motion Duel · 所有作品独立隔离运行，纯本地静态资源</span>
-    <span>无外部 CDN 依赖 · 适配桌面端三栏等权与移动端自适应布局</span>
-  </footer>
 </div>
 
 <!-- Lightbox Zoom Modal -->
 <div class="modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <div class="modal-head">
-      <span class="modal-title" id="modalTitle">作品放大查看</span>
-      <div class="toolbar-group">
-        <a id="modalOpenRaw" class="btn btn-sm" href="#" target="_blank" rel="noopener">↗ 新标签打开</a>
-        <button id="modalClose" class="btn btn-sm" type="button">✕ 关闭 (ESC)</button>
+      <span class="modal-title" id="modalTitle">放大查看</span>
+      <div class="actions">
+        <a id="modalOpenRaw" class="btn btn-sm" href="#" target="_blank" rel="noopener">新标签打开</a>
+        <button id="modalClose" class="btn btn-sm" type="button">关闭 (ESC)</button>
       </div>
     </div>
     <iframe id="modalFrame" class="modal-frame" title="单独放大查看作品"></iframe>
@@ -670,19 +487,11 @@
 (() => {
   'use strict';
 
-  // Single place to update model names/tiers (e.g. once DeepSeek exact model is confirmed)
   const MODEL_CONFIG = {
     gpt:      { name: 'GPT-6.3-Astra',              tier: 'Ultra' },
     gemini:   { name: 'Gemini 4 Neon',              tier: 'Extra High' },
     deepseek: { name: 'DeepSeek-V4.1-Flash (1214)', tier: 'High' },
   };
-
-  Object.entries(MODEL_CONFIG).forEach(([k, info]) => {
-    const n = document.getElementById(`label-${k}-name`);
-    const t = document.getElementById(`label-${k}-tier`);
-    if (n) n.textContent = info.name;
-    if (t) t.textContent = info.tier;
-  });
 
   const frames = {
     gpt: document.getElementById('frame-gpt'),
@@ -694,7 +503,6 @@
   let geminiSunset = false;
   const btnSyncToggle = document.getElementById('btnSyncToggle');
   const btnSyncReplay = document.getElementById('btnSyncReplay');
-  const syncStatus = document.getElementById('syncStatus');
 
   function sendAll(payload) {
     Object.values(frames).forEach((fr) => {
@@ -702,38 +510,29 @@
     });
   }
 
-  function updateSyncUi() {
-    btnSyncToggle.textContent = allPlaying ? '⏸ 统一暂停' : '▶ 统一播放';
-    syncStatus.textContent = allPlaying ? '三版同步运行中 · 各自独立隔离' : '三版已同步暂停';
-  }
-
   btnSyncToggle.addEventListener('click', () => {
     allPlaying = !allPlaying;
     sendAll({ cmd: allPlaying ? 'play' : 'pause' });
-    updateSyncUi();
+    btnSyncToggle.textContent = allPlaying ? '⏸ 统一暂停' : '▶ 统一播放';
   });
 
   btnSyncReplay.addEventListener('click', () => {
     allPlaying = true;
     sendAll({ cmd: 'replay', autoplay: true });
-    updateSyncUi();
+    btnSyncToggle.textContent = '⏸ 统一暂停';
   });
 
-  // GPT variant switcher (Desktop original red bike vs Orca worker emerald bike)
   const gptVariant = document.getElementById('gptVariant');
-  const subGpt = document.getElementById('sub-gpt');
   const openGpt = document.getElementById('open-gpt');
   gptVariant.addEventListener('change', () => {
     const v = gptVariant.value === 'codex' ? 'codex' : 'gpt';
     frames.gpt.src = `./works/${v}.html?embed=1`;
     openGpt.href = `./works/${v}.html`;
-    subGpt.textContent = v === 'codex' ? '海风快递 · 鹈鹕骑自行车（Orca 协作版）' : '鹈鹕骑行记 · 海风一路相随';
     frames.gpt.addEventListener('load', () => {
       try { frames.gpt.contentWindow.postMessage({ type: 'duel-ctrl', cmd: allPlaying ? 'play' : 'pause' }, '*'); } catch (_) {}
     }, { once: true });
   });
 
-  // Gemini day/sunset & bell quick controls
   const btnGeminiSunset = document.getElementById('btnGeminiSunset');
   btnGeminiSunset.addEventListener('click', () => {
     geminiSunset = !geminiSunset;
@@ -744,20 +543,15 @@
     try { frames.gemini.contentWindow.postMessage({ type: 'duel-ctrl', cmd: 'bell' }, '*'); } catch (_) {}
   });
 
-  // Per-card Fullscreen
   document.querySelectorAll('[data-fullscreen]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const el = document.getElementById(btn.dataset.fullscreen);
       if (!el) return;
-      if (document.fullscreenElement === el) {
-        document.exitFullscreen().catch(() => {});
-      } else if (el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement === el) document.exitFullscreen().catch(() => {});
+      else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
     });
   });
 
-  // Lightbox Zoom Modal (loads full standalone artwork with its own native controls)
   const modal = document.getElementById('zoomModal');
   const modalTitle = document.getElementById('modalTitle');
   const modalFrame = document.getElementById('modalFrame');
@@ -768,7 +562,7 @@
     let src = `./works/${key}.html`;
     if (key === 'gpt' && gptVariant.value === 'codex') src = './works/codex.html';
     if (key === 'gemini' && geminiSunset) src = './works/gemini.html#sunset';
-    modalTitle.textContent = `${info.name} · ${info.tier}（独立放大视图）`;
+    modalTitle.textContent = `${info.name} · ${info.tier}`;
     modalOpenRaw.href = src;
     modalFrame.src = src;
     modal.classList.add('open');
@@ -783,36 +577,27 @@
   document.getElementById('modalClose').addEventListener('click', closeZoom);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeZoom(); });
 
-  // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) {
-      closeZoom();
-      return;
-    }
+    if (e.key === 'Escape' && modal.classList.contains('open')) { closeZoom(); return; }
     if (modal.classList.contains('open')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      btnSyncToggle.click();
-    } else if (e.key === 'r' || e.key === 'R') {
-      btnSyncReplay.click();
-    }
+    if (e.code === 'Space') { e.preventDefault(); btnSyncToggle.click(); }
+    else if (e.key === 'r' || e.key === 'R') { btnSyncReplay.click(); }
   });
 
-  // Process Replay Tabs (Live interactive replay vs rendered MP4)
   const tabLive = document.getElementById('tabLive');
   const tabMp4 = document.getElementById('tabMp4');
   const replayLiveFrame = document.getElementById('replayLiveFrame');
   const replayVideo = document.getElementById('replayVideo');
   const mp4Missing = document.getElementById('mp4Missing');
   const btnDownloadMp4 = document.getElementById('btnDownloadMp4');
-  let mp4Available = false;
+  let mp4Available = true;
 
   function setReplayMode(mode) {
     const isMp4 = mode === 'mp4';
-    tabLive.setAttribute('aria-selected', String(!isMp4));
     tabMp4.setAttribute('aria-selected', String(isMp4));
+    tabLive.setAttribute('aria-selected', String(!isMp4));
     replayLiveFrame.hidden = isMp4;
     replayVideo.hidden = !(isMp4 && mp4Available);
     mp4Missing.hidden = !(isMp4 && !mp4Available);
@@ -828,7 +613,8 @@
   });
   replayVideo.addEventListener('error', () => {
     mp4Available = false;
-    if (tabMp4.getAttribute('aria-selected') === 'true') setReplayMode('mp4');
+    btnDownloadMp4.hidden = true;
+    setReplayMode('live');
   });
 })();
 </script>

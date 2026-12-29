@@ -4,9 +4,10 @@
 
 > **在线预览（GitHub Pages）**：<https://wudibuzaijimo123.github.io/pelican-motion-duel/>
 
-## 原始提示词
+## 原始测试提示词（三模型相同）
 
-> 创建一个HTML，内容是SVG，绘制一个鹈鹕骑自行车的2D动画。
+> 鹈鹕骑自行车测试，这个应该没问题  
+> 提示词：创建一个HTML，内容是SVG，绘制一个鹈鹕骑自行车的2D动画。
 
 ## 参展模型与档位
 

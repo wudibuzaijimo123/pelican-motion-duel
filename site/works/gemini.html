@@ -800,7 +800,11 @@
     (() => {
       const SVG_NS = 'http://www.w3.org/2000/svg';
       const query = new URLSearchParams(location.search);
-      if (query.has('embed')) document.body.classList.add('embed');
+      if (query.has('embed')) {
+        document.body.classList.add('embed');
+        const svgEl = document.getElementById('pelican-scene');
+        if (svgEl) svgEl.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      }
 
       // --- Populate repeating background details ---
       const fencePostsGroup = document.getElementById('fence-posts');
